@@ -17,6 +17,10 @@ SF1 and never changes the baseline database during evidence capture.
    The laptop layout keeps the graph and chosen plan beside the join search
    and selected path. Use **Logged decisions**, **Access codes**, or
    **SQL & plan** when you need to inspect more evidence.
+   **Retained partial paths** opens on **This round**. Switch to **History**
+   to trace the selected lineage and browse with **Earlier rounds** and **Later rounds**.
+   Use **Full screen**
+   in the join search header to enlarge the search and path inspector for a demo.
    Follow each surviving starting path to its two next-table orders. Select
    `02`, `04` and `03` under `r → n` to compare a replacement, a retained
    index search and a lookup that needs customer first. Read the **Access code legend**

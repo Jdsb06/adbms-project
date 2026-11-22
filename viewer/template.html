@@ -191,6 +191,7 @@
    <div class="view-controls">
     <select id="search-view" aria-label="Search view"><option value="expansion">Expand this round</option><option value="retained">Retained partial paths</option><option value="decisions">Logged decisions</option></select>
     <button type="button" data-dialog="access-dialog">Access codes</button>
+    <button type="button" id="search-fullscreen" aria-pressed="false">Full screen</button>
    </div>
   </div>
   <div id="expansion-view" class="search-content">
@@ -236,8 +237,20 @@
    <div id="branch-graph" class="branch-grid" tabindex="0" role="region" aria-label="Join order and access method branches"></div>
   </div>
   <div id="retained-view" class="search-content" hidden>
-   <div class="legend"><span><i></i>Current round</span><span><i class="gold"></i>Final choice</span><span><i class="gray"></i>Earlier round</span></div>
-   <div class="scroll search-scroll" tabindex="0" role="region" aria-label="Retained paths by round"><svg id="search-graph" role="group" aria-label="Layered retained partial paths"></svg></div>
+   <div class="retained-toolbar">
+    <div class="retained-modes" role="group" aria-label="Retained path layout">
+     <button type="button" id="retained-this-round" aria-pressed="true">This round</button>
+     <button type="button" id="retained-history" aria-pressed="false">History</button>
+    </div>
+    <p id="retained-summary" aria-live="polite"></p>
+    <div id="history-navigation" role="group" aria-label="Browse history lanes" hidden>
+     <button type="button" id="history-earlier">Earlier rounds</button>
+     <button type="button" id="history-later">Later rounds</button>
+    </div>
+   </div>
+   <div id="retained-lineage" aria-live="polite"></div>
+   <div id="retained-cards" class="retained-cards" tabindex="0" role="region" aria-label="Paths retained in this round"></div>
+   <div id="retained-history-scroll" class="scroll search-scroll" tabindex="0" role="region" aria-label="Retained paths by round" hidden><svg id="search-graph" role="group" aria-label="Retained path history"></svg></div>
   </div>
   <div id="decisions-view" class="search-content" hidden>
    <select id="event-filter" class="small-select" aria-label="Filter candidate decisions"><option value="all">All logged decisions</option><option>New</option><option>Update</option><option>Skip</option><option id="filter-prunes" value="DisconnectedPrune" hidden>Connectivity prune</option></select>
@@ -396,12 +409,6 @@ function showEvidenceKind(kind){
  text($('detail-kind'),decisionLabel(kind));
  $('inspector-panel').querySelector('.inspector-body').scrollTop=0;
 }
-function renderPaths(pass,block){
- const graph=$('search-graph');graph.replaceChildren();const rounds=pass.rounds.slice(0,state.round+1),col=158,gap=42,maxRows=Math.max(...rounds.map(r=>r.retained.length)),width=rounds.length*col+26,height=Math.max(90,maxRows*gap+54);graph.setAttribute('width',width);graph.setAttribute('height',height);graph.setAttribute('viewBox',`0 0 ${width} ${height}`);
- const positions=new Map();rounds.forEach((r,i)=>r.retained.forEach((row,j)=>positions.set(row.path,[i*col+18,j*gap+42])));
- rounds.forEach((r,i)=>{graph.append(svg('text',{x:i*col+24,y:22,'font-size':11,fill:'#526575'},`Depth ${r.depth} · ${r.retained.length} retained`));for(const row of r.retained){const [x,y]=positions.get(row.path),parent=positions.get(row.path.slice(0,-1));if(parent){const [px,py]=parent;graph.append(svg('path',{d:`M ${px+145} ${py+16} C ${px+152} ${py+16}, ${x-7} ${y+16}, ${x} ${y+16}`,fill:'none',stroke:'#b2c8d5'}));}}});
- rounds.forEach((r,i)=>r.retained.forEach(row=>{const [x,y]=positions.get(row.path),final=i===pass.rounds.length-1&&row.path===block.solution.path,active=i===state.round,g=svg('g',{role:'button',tabindex:0,'aria-label':`Inspect retained path ${row.path}: ${labels(row.path).join(' then ')}`});g.append(svg('rect',{x,y,width:145,height:32,rx:5,fill:final?'#fff6d9':active?'#e8f5f1':'#f3f5f7',stroke:final?'#b68a23':active?'#55a091':'#ccd7dd'}),svg('text',{x:x+8,y:y+13,'font-size':10,fill:'#526575'},row.path),svg('text',{x:x+8,y:y+26,'font-size':11,fill:'#172b3a'},`${labels(row.path).at(-1)} · cost ${row.cost}`),svg('title',{},labels(row.path).join(' → ')));const select=()=>{state.selection={...row,kind:'Retained',pass:state.pass};renderDetail();};g.addEventListener('click',select);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});graph.append(g);}));
-}
 function renderRetainedShortcuts(round,pass){
  const box=$('retained-shortcuts');
  box.replaceChildren(...round.retained.map(row=>{
@@ -410,6 +417,7 @@ function renderRetainedShortcuts(round,pass){
   button.append(dom('code',{},row.path),dom('span',{},`cost ${row.cost}`));
   button.addEventListener('click',()=>{
    state.selection={...row,kind:'Retained',pass:state.pass};
+   retainedLayout='round';
    $('search-view').value='retained';
    renderSearchView();
   });
@@ -564,9 +572,10 @@ function render(){
  text($('access-log'),[...block.access_events,...block.annotations].sort((a,b)=>a.source_line-b.source_line).map(x=>`${x.source_line} ${x.raw}`).join('\n'));
  text($('footer-meta'),`Captured ${metadata.captured_utc.slice(0,10)} · ${run.id} · pass ${state.pass+1}`);
  renderPrefixComparison(run,pass,round);
- renderJoinGraph(run);renderPaths(pass,block);renderEvents(round);renderRetainedShortcuts(round,pass);renderComparison();
+ renderJoinGraph(run);renderEvents(round);renderRetainedShortcuts(round,pass);renderComparison();
  renderSearchView();
 }
+/*__RETAINED_SCRIPT__*/
 /*__PRESENTATION_SCRIPT__*/
 $('run').addEventListener('change',()=>{state.run=Number($('run').value);state.pass=0;state.round=1;state.selection=null;updatePasses();render();});
 $('open-prefix').addEventListener('click',()=>selectPrefixRun(current().run.id,'baseline'));

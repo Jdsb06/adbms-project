@@ -429,6 +429,7 @@ function renderSearchView() {
   if (!expanded) {
     toggleReplay(false);
     lessonIndex = -1;
+    if (mode === "retained") renderRetainedSearch(context);
     renderDetail();
     return;
   }

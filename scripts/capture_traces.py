@@ -92,6 +92,7 @@ def capture(cli, db, definition, timeout, trace_mask=TRACE_MASK):
 def build_viewer(bundle, output):
     template = (ROOT / "viewer/template.html").read_text()
     expansion_script = (ROOT / "viewer/expansion.js").read_text()
+    retained_script = (ROOT / "viewer/retained.js").read_text()
     explorer_style = (ROOT / "viewer/explorer.css").read_text()
     presentation_style = (ROOT / "viewer/presentation.css").read_text()
     presentation_script = (ROOT / "viewer/presentation.js").read_text()
@@ -99,6 +100,7 @@ def build_viewer(bundle, output):
     embedded = json.dumps(bundle, ensure_ascii=True).replace("<", "\\u003c").replace("&", "\\u0026")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(template.replace("/*__EXPANSION_SCRIPT__*/", expansion_script)
+                      .replace("/*__RETAINED_SCRIPT__*/", retained_script)
                       .replace("/*__PRESENTATION_STYLE__*/", presentation_style)
                       .replace("/*__EXPLORER_STYLE__*/", explorer_style)
                       .replace("/*__PRESENTATION_SCRIPT__*/", presentation_script)

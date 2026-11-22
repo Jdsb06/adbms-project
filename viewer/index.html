@@ -684,6 +684,114 @@
   gap:4px 6px;
 }
 #viewer-main :is(#retained-view,#decisions-view) .scroll { max-height:475px; }
+#viewer-main .retained-toolbar {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px 9px;
+}
+.retained-modes {
+  display:inline-flex;
+  background:#e9eef6;
+  border:1px solid #d6e1ec;
+  border-radius:7px;
+  padding:2px;
+}
+#viewer-main .retained-modes button {
+  background:transparent;
+  border-color:transparent;
+  padding:4px 8px;
+  font-size:12px;
+}
+#viewer-main .retained-modes button[aria-pressed="true"] {
+  color:#f1f6fc;
+  background:#195371;
+  font-weight:700;
+}
+#retained-summary { font-size:11px; color:#40586c; }
+#history-navigation:not([hidden]) { display:flex; gap:4px; margin-left:auto; }
+#viewer-main #history-navigation button { padding:4px 6px; font-size:11px; }
+#retained-lineage {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 8px;
+  padding:5px 7px;
+  border:1px solid #badbce;
+  border-radius:6px;
+  background:#edf7f3;
+  color:#24584f;
+  font-size:11px;
+}
+#retained-lineage:empty { display:none; }
+.lineage-steps {
+  display:flex;
+  flex-wrap:wrap;
+  gap:3px 5px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.lineage-steps li {
+  color:#163d37;
+  display:flex;
+  align-items:center;
+  gap:3px;
+}
+.lineage-steps li+li::before { content:"→"; color:#476a61; margin-right:2px; }
+.lineage-steps code { color:#446158; font-size:10px; }
+#viewer-main .retained-cards:not([hidden]) {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr));
+  align-content:start;
+  gap:5px;
+  min-height:0;
+  max-height:475px;
+  overflow:auto;
+  padding:2px 3px 4px 2px;
+}
+#viewer-main .retained-card {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+  border:1px solid #c2d7e8;
+  background:#f1f6fb;
+  color:#193a58;
+  text-align:left;
+  padding:5px 7px;
+}
+#viewer-main .retained-card:hover { background:#e4f1f8; }
+.retained-card-head {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:3px;
+}
+.retained-card-head code { font-weight:750; font-size:13px; }
+.retained-card-head span { font-size:11px; font-weight:650; white-space:nowrap; }
+.retained-card-note { color:#3e5b70; font-size:11px; overflow-wrap:anywhere; }
+#viewer-main .retained-card[data-final] { background:#fff4d9; border-color:#cfa15c; }
+#viewer-main .retained-card[aria-pressed="true"] {
+  background:#def3e9;
+  border-color:#22816d;
+  box-shadow:inset 3px 0 #22816d;
+}
+#viewer-main .search-scroll { background:#f6f9fc; }
+#search-graph .history-lane { fill:#edf3fa; }
+#search-graph .current-lane { fill:#e7f4ee; }
+#search-graph .history-title { fill:#39546c; font-size:11px; font-weight:700; }
+#search-graph .history-node rect { fill:#fff; stroke:#bdcfe0; }
+#search-graph .history-node[data-current] rect { fill:#f2faf6; stroke:#92bbaf; }
+#search-graph .history-node[data-final] rect { fill:#fff4d9; stroke:#b58639; }
+#search-graph .history-node[data-lineage] rect { stroke:#298675; stroke-width:1.5; }
+#search-graph .history-node[aria-pressed="true"] rect { fill:#d8f0e5; stroke:#18745f; stroke-width:2; }
+#search-graph .history-node:focus-visible rect { stroke:#14638a; stroke-width:3; }
+#search-graph .history-code { fill:#1a3f61; font-size:11px; font-weight:700; }
+#search-graph .history-note { fill:#40586c; font-size:10px; }
+#search-graph .history-edge { visibility:hidden; fill:none; stroke:#228473; stroke-width:2; }
+#search-graph .history-edge[data-lineage] { visibility:visible; }
 #viewer-main #event-filter { align-self:start; }
 #viewer-main th, #viewer-main td { padding:5px 7px; }
 #viewer-main #events .event-kind { color:var(--decision-ink); background:var(--decision-bg); }
@@ -702,6 +810,9 @@
   padding:7px 9px;
   border-top:1px solid var(--explorer-line);
   background:#f0f8f5;
+}
+#viewer-main:has(#retained-view:not([hidden]) #retained-cards:not([hidden])) .retained-shortcuts {
+  display:none;
 }
 .retained-shortcuts h3 {
   color:var(--explorer-teal);
@@ -799,7 +910,37 @@
 @media(min-width:1100px) and (min-height:580px) {
   #viewer-main { height:calc(100dvh - 52px); }
   .explorer-overview { overflow:auto; }
-  #viewer-main :is(.branch-grid,.search-scroll,#decisions-view .scroll) {
+  #viewer-main :is(.branch-grid,.retained-cards:not([hidden]),.search-scroll,#decisions-view .scroll) {
+    max-height:none;
+    min-height:0;
+    flex:1 1 auto;
+  }
+}
+
+body:has(#viewer-main.viewer-fullscreen:not([hidden])) { overflow:hidden; }
+#viewer-main.viewer-fullscreen {
+  position:fixed;
+  inset:0;
+  z-index:10;
+  width:100%;
+  height:100dvh;
+  max-width:none;
+  background:#f4f6f7;
+  overflow:auto;
+}
+#viewer-main.viewer-fullscreen .explorer-overview { display:none; }
+#viewer-main.viewer-fullscreen #search-fullscreen {
+  color:#075e52;
+  border-color:#7db9a9;
+  background:#def3e9;
+  font-weight:700;
+}
+@media(min-width:768px) and (min-height:460px) {
+  #viewer-main.viewer-fullscreen .explorer-workspace {
+    grid-template-columns:minmax(0,1fr) minmax(240px,26%);
+    flex:1 1 auto;
+  }
+  #viewer-main.viewer-fullscreen :is(.branch-grid,.retained-cards:not([hidden]),.search-scroll,#decisions-view .scroll) {
     max-height:none;
     min-height:0;
     flex:1 1 auto;
@@ -897,6 +1038,7 @@
    <div class="view-controls">
     <select id="search-view" aria-label="Search view"><option value="expansion">Expand this round</option><option value="retained">Retained partial paths</option><option value="decisions">Logged decisions</option></select>
     <button type="button" data-dialog="access-dialog">Access codes</button>
+    <button type="button" id="search-fullscreen" aria-pressed="false">Full screen</button>
    </div>
   </div>
   <div id="expansion-view" class="search-content">
@@ -942,8 +1084,20 @@
    <div id="branch-graph" class="branch-grid" tabindex="0" role="region" aria-label="Join order and access method branches"></div>
   </div>
   <div id="retained-view" class="search-content" hidden>
-   <div class="legend"><span><i></i>Current round</span><span><i class="gold"></i>Final choice</span><span><i class="gray"></i>Earlier round</span></div>
-   <div class="scroll search-scroll" tabindex="0" role="region" aria-label="Retained paths by round"><svg id="search-graph" role="group" aria-label="Layered retained partial paths"></svg></div>
+   <div class="retained-toolbar">
+    <div class="retained-modes" role="group" aria-label="Retained path layout">
+     <button type="button" id="retained-this-round" aria-pressed="true">This round</button>
+     <button type="button" id="retained-history" aria-pressed="false">History</button>
+    </div>
+    <p id="retained-summary" aria-live="polite"></p>
+    <div id="history-navigation" role="group" aria-label="Browse history lanes" hidden>
+     <button type="button" id="history-earlier">Earlier rounds</button>
+     <button type="button" id="history-later">Later rounds</button>
+    </div>
+   </div>
+   <div id="retained-lineage" aria-live="polite"></div>
+   <div id="retained-cards" class="retained-cards" tabindex="0" role="region" aria-label="Paths retained in this round"></div>
+   <div id="retained-history-scroll" class="scroll search-scroll" tabindex="0" role="region" aria-label="Retained paths by round" hidden><svg id="search-graph" role="group" aria-label="Retained path history"></svg></div>
   </div>
   <div id="decisions-view" class="search-content" hidden>
    <select id="event-filter" class="small-select" aria-label="Filter candidate decisions"><option value="all">All logged decisions</option><option>New</option><option>Update</option><option>Skip</option><option id="filter-prunes" value="DisconnectedPrune" hidden>Connectivity prune</option></select>
@@ -1438,6 +1592,7 @@ function renderSearchView() {
   if (!expanded) {
     toggleReplay(false);
     lessonIndex = -1;
+    if (mode === "retained") renderRetainedSearch(context);
     renderDetail();
     return;
   }
@@ -1605,12 +1760,6 @@ function showEvidenceKind(kind){
  text($('detail-kind'),decisionLabel(kind));
  $('inspector-panel').querySelector('.inspector-body').scrollTop=0;
 }
-function renderPaths(pass,block){
- const graph=$('search-graph');graph.replaceChildren();const rounds=pass.rounds.slice(0,state.round+1),col=158,gap=42,maxRows=Math.max(...rounds.map(r=>r.retained.length)),width=rounds.length*col+26,height=Math.max(90,maxRows*gap+54);graph.setAttribute('width',width);graph.setAttribute('height',height);graph.setAttribute('viewBox',`0 0 ${width} ${height}`);
- const positions=new Map();rounds.forEach((r,i)=>r.retained.forEach((row,j)=>positions.set(row.path,[i*col+18,j*gap+42])));
- rounds.forEach((r,i)=>{graph.append(svg('text',{x:i*col+24,y:22,'font-size':11,fill:'#526575'},`Depth ${r.depth} · ${r.retained.length} retained`));for(const row of r.retained){const [x,y]=positions.get(row.path),parent=positions.get(row.path.slice(0,-1));if(parent){const [px,py]=parent;graph.append(svg('path',{d:`M ${px+145} ${py+16} C ${px+152} ${py+16}, ${x-7} ${y+16}, ${x} ${y+16}`,fill:'none',stroke:'#b2c8d5'}));}}});
- rounds.forEach((r,i)=>r.retained.forEach(row=>{const [x,y]=positions.get(row.path),final=i===pass.rounds.length-1&&row.path===block.solution.path,active=i===state.round,g=svg('g',{role:'button',tabindex:0,'aria-label':`Inspect retained path ${row.path}: ${labels(row.path).join(' then ')}`});g.append(svg('rect',{x,y,width:145,height:32,rx:5,fill:final?'#fff6d9':active?'#e8f5f1':'#f3f5f7',stroke:final?'#b68a23':active?'#55a091':'#ccd7dd'}),svg('text',{x:x+8,y:y+13,'font-size':10,fill:'#526575'},row.path),svg('text',{x:x+8,y:y+26,'font-size':11,fill:'#172b3a'},`${labels(row.path).at(-1)} · cost ${row.cost}`),svg('title',{},labels(row.path).join(' → ')));const select=()=>{state.selection={...row,kind:'Retained',pass:state.pass};renderDetail();};g.addEventListener('click',select);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});graph.append(g);}));
-}
 function renderRetainedShortcuts(round,pass){
  const box=$('retained-shortcuts');
  box.replaceChildren(...round.retained.map(row=>{
@@ -1619,6 +1768,7 @@ function renderRetainedShortcuts(round,pass){
   button.append(dom('code',{},row.path),dom('span',{},`cost ${row.cost}`));
   button.addEventListener('click',()=>{
    state.selection={...row,kind:'Retained',pass:state.pass};
+   retainedLayout='round';
    $('search-view').value='retained';
    renderSearchView();
   });
@@ -1773,9 +1923,228 @@ function render(){
  text($('access-log'),[...block.access_events,...block.annotations].sort((a,b)=>a.source_line-b.source_line).map(x=>`${x.source_line} ${x.raw}`).join('\n'));
  text($('footer-meta'),`Captured ${metadata.captured_utc.slice(0,10)} · ${run.id} · pass ${state.pass+1}`);
  renderPrefixComparison(run,pass,round);
- renderJoinGraph(run);renderPaths(pass,block);renderEvents(round);renderRetainedShortcuts(round,pass);renderComparison();
+ renderJoinGraph(run);renderEvents(round);renderRetainedShortcuts(round,pass);renderComparison();
  renderSearchView();
 }
+let retainedLayout = "round";
+let historyViewportWidth = 0;
+let historyColumnWidth = 172;
+const historyScroll = $("retained-history-scroll");
+
+function selectRetainedPath(row, pass) {
+  state.selection = {...row, kind: "Retained", pass: state.pass};
+  highlightRetainedPath(pass, row.path);
+  renderDetail();
+}
+
+function highlightRetainedPath(pass, path) {
+  for (const node of $("retained-view").querySelectorAll("[data-retained-path]")) {
+    const code = node.dataset.retainedPath;
+    node.setAttribute("aria-pressed", String(code === path));
+    node.toggleAttribute("data-lineage", path.startsWith(code));
+  }
+  for (const edge of $("search-graph").querySelectorAll("[data-child-path]")) {
+    edge.toggleAttribute("data-lineage", path.startsWith(edge.dataset.childPath));
+  }
+
+  const lineage = $("retained-lineage");
+  lineage.replaceChildren();
+  if (!path) return;
+  const steps = dom("ol", {class: "lineage-steps", "aria-label": "Loop order for the selected path"});
+  for (const [i, alias] of labels(path, pass).entries()) {
+    const item = dom("li", {}, alias);
+    item.append(dom("code", {}, path.slice(0, i + 1)));
+    steps.append(item);
+  }
+  lineage.append(dom("strong", {}, "Selected lineage"), steps);
+}
+
+function retainedPathAttributes(row, pass) {
+  return {
+    "data-retained-path": row.path,
+    "aria-label": `Inspect retained path ${row.path}: ${labels(row.path, pass).join(" then ")}, cost ${row.cost}`,
+  };
+}
+
+function isFinalPath(row, block) {
+  return row.path.length === block.table_count && row.path === block.solution.path;
+}
+
+function renderRetainedCards(round, pass, block) {
+  const cards = $("retained-cards");
+  cards.replaceChildren();
+  cards.scrollTop = 0;
+  for (const row of round.retained) {
+    const button = dom("button", {type: "button", class: "retained-card", ...retainedPathAttributes(row, pass)});
+    const final = isFinalPath(row, block);
+    button.toggleAttribute("data-final", final);
+    const heading = dom("span", {class: "retained-card-head"});
+    heading.append(dom("code", {}, row.path), dom("span", {}, `Cost ${row.cost}`));
+    const origin = row.path.length > 1 ? `From ${row.path.slice(0, -1)}` : "First loop";
+    button.append(heading, dom("span", {class: "retained-card-note"},
+      `${origin} · + ${labels(row.path, pass).at(-1)}${final ? " · Final choice" : ""}`));
+    button.addEventListener("click", () => selectRetainedPath(row, pass));
+    cards.append(button);
+  }
+  if (!round.retained.length) cards.append(dom("p", {class: "note"}, "No retained paths in this round."));
+}
+
+function renderRetainedHistory(pass, block) {
+  const graph = $("search-graph"), rounds = pass.rounds.slice(0, state.round + 1);
+  historyViewportWidth = historyScroll.clientWidth;
+  const available = historyViewportWidth - 12;
+  const columnsToFit = Math.max(1, Math.min(rounds.length, Math.floor(available/172)));
+  historyColumnWidth = Math.max(172, Math.min(186, Math.floor(available/columnsToFit)));
+  const column = historyColumnWidth, nodeWidth = column - 21, nodeHeight = 32, rowGap = 39;
+  const width = rounds.length * column + 12;
+  const height = 49 + Math.max(1, ...rounds.map(round => round.retained.length)) * rowGap;
+  graph.replaceChildren();
+  graph.setAttribute("width", width);
+  graph.setAttribute("height", height);
+  graph.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  const positions = new Map(), nodes = [];
+  for (const [i, round] of rounds.entries()) {
+    const x = 10 + i * column;
+    const active = i === state.round;
+    graph.append(svg("rect", {x:x-3, y:5, width:column-8, height:height-10, rx:7,
+      class: active ? "history-lane current-lane" : "history-lane"}));
+    graph.append(svg("text", {x:x+5, y:25, class:"history-title"},
+      `Round ${round.depth} · ${round.retained.length} retained`));
+    for (const [j, row] of round.retained.entries()) {
+      const y = 36 + j * rowGap;
+      positions.set(row.path, [x, y]);
+      nodes.push({row, x, y, active});
+    }
+  }
+  for (const {row, x, y} of nodes) {
+    const parent = positions.get(row.path.slice(0, -1));
+    if (!parent) continue;
+    const [px, py] = parent, pyMid = py + nodeHeight/2, yMid = y + nodeHeight/2;
+    graph.append(svg("path", {class:"history-edge", "data-child-path":row.path,
+      d:`M ${px+nodeWidth} ${pyMid} C ${px+nodeWidth+9} ${pyMid}, ${x-9} ${yMid}, ${x} ${yMid}`}));
+  }
+  for (const {row, x, y, active} of nodes) {
+    const group = svg("g", {role:"button", tabindex:0, class:"history-node", ...retainedPathAttributes(row, pass)});
+    group.toggleAttribute("data-current", active);
+    group.toggleAttribute("data-final", isFinalPath(row, block));
+    group.append(svg("rect", {x, y, width:nodeWidth, height:nodeHeight, rx:5}),
+      svg("text", {x:x+7, y:y+13, class:"history-code"}, row.path),
+      svg("text", {x:x+7, y:y+25, class:"history-note"},
+        `${labels(row.path, pass).at(-1)} · Cost ${row.cost}${isFinalPath(row, block) ? " · Final choice" : ""}`));
+    const choose = () => selectRetainedPath(row, pass);
+    group.addEventListener("click", choose);
+    group.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        choose();
+      }
+    });
+    graph.append(group);
+  }
+}
+
+function revealSelectedHistory() {
+  const scroll = historyScroll;
+  if (scroll.hidden || $("retained-view").hidden) return;
+  const node = scroll.querySelector('[aria-pressed="true"]');
+  if (!node) return;
+  const area = scroll.getBoundingClientRect(), target = node.getBoundingClientRect();
+  const columnIndex = node.dataset.retainedPath.length - 1;
+  const visibleColumns = Math.max(1, Math.floor((scroll.clientWidth - 12)/historyColumnWidth));
+  if (target.right > area.right) scroll.scrollLeft = (columnIndex - visibleColumns + 1)*historyColumnWidth;
+  if (target.left < area.left) scroll.scrollLeft = columnIndex*historyColumnWidth;
+  if (target.bottom > area.bottom) scroll.scrollTop += target.bottom - area.bottom + 12;
+  if (target.top < area.top) scroll.scrollTop += target.top - area.top - 35;
+}
+
+function updateHistoryNavigation() {
+  const end = historyScroll.scrollWidth - historyScroll.clientWidth;
+  $("history-navigation").hidden = retainedLayout !== "history" || end <= 1;
+  $("history-earlier").disabled = historyScroll.scrollLeft <= 1;
+  $("history-later").disabled = historyScroll.scrollLeft >= end - 1;
+}
+
+function renderRetainedSearch({round, pass, block}) {
+  const history = retainedLayout === "history";
+  $("retained-this-round").setAttribute("aria-pressed", String(!history));
+  $("retained-history").setAttribute("aria-pressed", String(history));
+  $("retained-cards").hidden = history;
+  $("retained-history-scroll").hidden = !history;
+  text($("retained-summary"), `Round ${round.depth} of ${block.table_count} · ${round.retained.length} retained · LogEst costs` +
+    (history ? " · Links follow selection" : ""));
+  if (history) renderRetainedHistory(pass, block);
+  else renderRetainedCards(round, pass, block);
+  const selected = state.selection ?? round.retained[0];
+  highlightRetainedPath(pass, selected?.path ?? "");
+  if (history) revealSelectedHistory();
+  updateHistoryNavigation();
+}
+
+for (const [id, layout] of [["retained-this-round", "round"], ["retained-history", "history"]]) {
+  $(id).addEventListener("click", () => {
+    retainedLayout = layout;
+    if (layout === "round" && state.selection?.path.length !== current().round.depth) state.selection = null;
+    renderRetainedSearch(current());
+    renderDetail();
+  });
+}
+
+for (const [id, direction] of [["history-earlier", -1], ["history-later", 1]]) {
+  $(id).addEventListener("click", () => {
+    const columnIndex = Math.round(historyScroll.scrollLeft/historyColumnWidth);
+    historyScroll.scrollLeft = (columnIndex + direction)*historyColumnWidth;
+  });
+}
+historyScroll.addEventListener("scroll", updateHistoryNavigation, {passive:true});
+new ResizeObserver(() => {
+  if (!historyScroll.hidden && historyScroll.clientWidth &&
+      historyScroll.clientWidth !== historyViewportWidth) renderRetainedSearch(current());
+}).observe(historyScroll);
+
+let inPageFullscreen = false;
+let fullscreenPending = false;
+const fullscreenViewer = $("viewer-main");
+const fullscreenToggle = $("search-fullscreen");
+
+function syncSearchFullscreen() {
+  const active = document.fullscreenElement === fullscreenViewer || inPageFullscreen;
+  fullscreenViewer.classList.toggle("viewer-fullscreen", active);
+  fullscreenToggle.setAttribute("aria-pressed", String(active));
+  text(fullscreenToggle, active ? "Exit full screen" : "Full screen");
+  requestAnimationFrame(revealSelectedHistory);
+}
+
+fullscreenToggle.addEventListener("click", async () => {
+  if (fullscreenPending) return;
+  fullscreenPending = true;
+  try {
+    if (document.fullscreenElement === fullscreenViewer) {
+      await document.exitFullscreen();
+    } else if (inPageFullscreen) {
+      inPageFullscreen = false;
+    } else if (document.fullscreenEnabled && fullscreenViewer.requestFullscreen) {
+      try {
+        await fullscreenViewer.requestFullscreen();
+      } catch {
+        inPageFullscreen = true;
+      }
+    } else {
+      inPageFullscreen = true;
+    }
+  } finally {
+    fullscreenPending = false;
+    syncSearchFullscreen();
+  }
+});
+
+document.addEventListener("fullscreenchange", syncSearchFullscreen);
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !inPageFullscreen || fullscreenViewer.querySelector("dialog[open]")) return;
+  inPageFullscreen = false;
+  syncSearchFullscreen();
+  fullscreenToggle.focus();
+});
+
 // Each chapter points to the same recorded run that supplies its graphic.
 let demoScenes = [];
 let demoIndex = 0;

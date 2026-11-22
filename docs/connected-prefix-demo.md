@@ -69,6 +69,9 @@ GDB cannot trace a child, show the saved [debugger output](../experiments/connec
    117 prunes and capacity 18. Select the second solver pass to show that
    it also used capacity 18. The eight references include nation twice
    as distinct cursors `n1` and `n2`.
+   For a closer view, switch to **Retained partial paths** and press **Full screen**.
+   Select a path to show its loop order and recorded evidence. **History**
+   draws links for that lineage while keeping the earlier survivors available.
 2. Compare Q8's 31.46 and 22.43 µs preparation medians. Both execute around
    153 ms with the same final EQP, VM steps and two result rows.
 3. Select **Fact table · selective dimensions · modified**. The original
