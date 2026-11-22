@@ -107,12 +107,48 @@
   #prefix-filter { width:100%; }
 }
 </style>
+<style>/*__PRESENTATION_STYLE__*/</style>
 </head>
 <body>
-<header><div class="mast"><div><div class="eyebrow">ADBMS / source investigation</div><h1>SQLite observed join search</h1><p class="subtitle">Follow real planner decisions, one retained generation at a time.</p></div><div class="offline">● Offline evidence replay</div></div></header>
+<header class="app-header" id="app-header"><div class="mast">
+ <div class="app-brand">SQLite <span>Query optimization</span></div>
+ <nav class="mode-switch" aria-label="Viewer mode">
+  <button type="button" id="show-presentation" aria-pressed="false" hidden>Presentation</button>
+  <button type="button" id="show-explorer" aria-pressed="true">Trace explorer</button>
+ </nav>
+</div></header>
 <div class="template-notice" id="template-notice" hidden>
  <p>This file is the viewer template. <a href="./index.html">Open the offline viewer with SQLite’s captured traces.</a></p>
 </div>
+<main id="presentation" hidden>
+ <div class="presentation-lead">
+  <div>
+   <p class="presentation-kicker">SQLite 3.54.1 · Recorded optimizer experiment</p>
+   <h1>Can SQLite skip disconnected join paths?</h1>
+  </div>
+  <p>A visual replay of one change to the query planner, from the join graph to the measured tradeoffs.</p>
+ </div>
+ <nav id="presentation-chapters" aria-label="Demo chapters"></nav>
+ <section class="presentation-stage" aria-labelledby="scene-title">
+  <div class="presentation-controls">
+   <button class="presentation-run" type="button" id="presentation-run">Run demo</button>
+   <div class="presentation-arrows">
+    <button type="button" id="presentation-back" aria-label="Previous chapter">←</button>
+    <button type="button" id="presentation-next" aria-label="Next chapter">→</button>
+   </div>
+   <span id="presentation-status" role="status"></span>
+   <button type="button" id="presentation-evidence">Inspect this evidence <span aria-hidden="true">↗</span></button>
+  </div>
+  <div class="presentation-scene" id="presentation-scene">
+   <div class="scene-copy" aria-live="polite">
+    <p class="scene-context" id="scene-context"></p>
+    <h2 id="scene-title"></h2>
+    <p id="scene-explanation"></p>
+   </div>
+   <div class="scene-graphic" id="scene-graphic"></div>
+  </div>
+ </section>
+</main>
 <main id="viewer-main">
 <div id="error" role="alert"></div>
 <div class="toolbar">
@@ -390,19 +426,26 @@ function render(){
  renderJoinGraph(run);renderPaths(pass,block);renderEvents(round);renderDetail();renderComparison();
  renderSearchView();
 }
+/*__PRESENTATION_SCRIPT__*/
 $('run').addEventListener('change',()=>{state.run=Number($('run').value);state.pass=0;state.round=1;state.selection=null;updatePasses();render();});
 $('open-prefix').addEventListener('click',()=>selectPrefixRun(current().run.id,'baseline'));
 $('prefix-config').addEventListener('change',()=>selectPrefixRun(current().run.experiment.query,$('prefix-config').value));
 $('pass').addEventListener('change',()=>{state.pass=Number($('pass').value);state.round=0;state.selection=null;render();});
 for(const [id,delta] of [['prev',-1],['next',1]])$(''+id).addEventListener('click',()=>{state.round+=delta;state.selection=null;render();});
 $('event-filter').addEventListener('change',()=>renderEvents(current().round));
-$('file').addEventListener('change',async()=>{try{const file=$('file').files[0];if(file)load(JSON.parse(await file.text()));}catch(e){text($('error'),e.message);$('error').style.display='block';}});
+$('file').addEventListener('change',async()=>{try{const file=$('file').files[0];if(file){load(JSON.parse(await file.text()));setupPresentation();setViewerMode('explorer');}}catch(e){text($('error'),e.message);$('error').style.display='block';}});
 const embeddedData = $('project-data').textContent;
 if (embeddedData.trim().startsWith('__')) {
+  $('app-header').hidden = true;
   $('template-notice').hidden = false;
   $('viewer-main').hidden = true;
 } else {
-  try{load(JSON.parse(embeddedData));const params=new URLSearchParams(location.hash.slice(1));if(params.has('run')){const index=bundle.runs.findIndex(r=>r.id===params.get('run'));if(index>=0){state.run=index;state.pass=Math.min(Math.max(0,Number(params.get('pass'))||0),bundle.runs[index].trace.blocks[0].passes.length-1);updatePasses();state.round=Math.min(Math.max(0,(Number(params.get('depth'))||2)-1),current().pass.rounds.length-1);$('run').value=index;render();}}}catch(e){text($('error'),e.message);$('error').style.display='block';}
+  try{
+   load(JSON.parse(embeddedData));
+   setupPresentation();
+   openViewerLocation();
+   window.addEventListener('hashchange',openViewerLocation);
+  }catch(e){text($('error'),e.message);$('error').style.display='block';}
 }
 </script>
 </body>

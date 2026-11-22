@@ -107,12 +107,330 @@
   #prefix-filter { width:100%; }
 }
 </style>
+<style>.app-header {
+  background:#132239;
+  padding:12px clamp(16px,4vw,52px);
+}
+.app-brand {
+  font-size:19px;
+  font-weight:760;
+}
+.app-brand span {
+  color:#bac8da;
+  font-size:13px;
+  font-weight:500;
+  margin-left:10px;
+}
+.mode-switch {
+  display:flex;
+  gap:4px;
+  background:#0e192b;
+  border:1px solid #354761;
+  border-radius:9px;
+  padding:3px;
+}
+.mode-switch button {
+  background:transparent;
+  color:#d7e1ef;
+  border:0;
+  padding:6px 11px;
+  white-space:nowrap;
+}
+.mode-switch button[aria-pressed="true"] {
+  background:#f1f7ff;
+  color:#132239;
+  font-weight:650;
+}
+#presentation {
+  max-width:1480px;
+  padding:clamp(20px,3.6vw,47px) clamp(14px,4vw,60px) 28px;
+  --stage-blue:#92c1ff;
+  --stage-teal:#7be4cf;
+  --stage-purple:#e1c4ff;
+  --stage-amber:#ffd08d;
+}
+.presentation-lead {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(215px,30%);
+  align-items:end;
+  gap:22px;
+  padding-bottom:22px;
+}
+.presentation-kicker {
+  color:#385c76;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.065em;
+  text-transform:uppercase;
+  margin-bottom:7px;
+}
+.presentation-lead h1 {
+  max-width:21ch;
+  font-size:clamp(32px,4.5vw,66px);
+  letter-spacing:-.055em;
+  color:#132239;
+  line-height:1.02;
+}
+.presentation-lead > p {
+  color:#43596d;
+  font-size:clamp(14px,1.55vw,19px);
+  line-height:1.45;
+}
+#presentation-chapters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:12px;
+}
+#presentation-chapters button {
+  border-color:transparent;
+  color:#324c64;
+  background:#e6edf4;
+  padding:6px 13px;
+}
+#presentation-chapters button:hover { background:#d7e6f4; }
+#presentation-chapters button[aria-current="step"] {
+  background:#193853;
+  color:#fff;
+}
+.presentation-stage {
+  background:#14233a;
+  border:1px solid #2d405b;
+  border-radius:17px;
+  color:#eef5ff;
+  box-shadow:0 12px 34px #233d541c;
+}
+.presentation-scene {
+  display:grid;
+  grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);
+  align-items:center;
+  gap:clamp(18px,3.3vw,50px);
+  padding:clamp(18px,3vw,39px);
+  min-height:350px;
+}
+.scene-copy, .scene-graphic { min-width:0; }
+.scene-context {
+  color:var(--stage-accent);
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.03em;
+  margin-bottom:12px;
+}
+.scene-copy h2 {
+  font-size:clamp(29px,3.4vw,49px);
+  letter-spacing:-.048em;
+  line-height:1.06;
+}
+#scene-explanation {
+  color:#cfdbed;
+  font-size:clamp(16px,1.65vw,21px);
+  margin-top:16px;
+  max-width:38ch;
+  line-height:1.45;
+}
+.scene-graphic {
+  background:#1b2d47;
+  border:1px solid #374e6e;
+  border-radius:12px;
+  padding:clamp(13px,2vw,25px);
+}
+.scene-graphic.scene-enter {
+  animation:scene-enter .25s ease-out;
+}
+@keyframes scene-enter {
+  from { opacity:.55; transform:translateY(4px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .scene-graphic.scene-enter { animation:none; }
+}
+.scene-scale {
+  display:block;
+  font-size:13px;
+  color:#c5d5eb;
+  margin-bottom:10px;
+}
+.scene-caption {
+  color:#c5d5eb;
+  margin-top:12px;
+  font-size:14px;
+}
+.scene-join {
+  display:flex;
+  align-items:center;
+  gap:3px;
+}
+.scene-node {
+  flex:1 1 0;
+  text-align:center;
+  border:1px solid #6fbaa9;
+  background:#1b3b42;
+  color:#d7fff5;
+  border-radius:8px;
+  padding:12px 4px;
+  min-width:0;
+}
+.scene-node strong {
+  display:block;
+  font-size:clamp(13px,1.5vw,19px);
+  overflow-wrap:anywhere;
+}
+.scene-node code {
+  display:block;
+  color:var(--stage-teal);
+  font-size:12px;
+}
+.scene-edge {
+  height:3px;
+  flex:0 1 22px;
+  min-width:7px;
+  background:var(--stage-teal);
+}
+.scene-edge.missing {
+  border-top:2px dashed var(--stage-purple);
+  background:none;
+  flex-basis:52px;
+}
+.scene-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.scene-group {
+  border:1px solid #4c6588;
+  border-radius:9px;
+  padding:9px 10px;
+  background:#15263d;
+}
+.scene-label {
+  display:block;
+  color:var(--color,#eef5ff);
+  font-size:14px;
+  font-weight:700;
+}
+.tone-original { --color:var(--stage-blue); }
+.tone-modified { --color:var(--stage-teal); }
+.tone-pruned { --color:var(--stage-purple); }
+.tone-tradeoff { --color:var(--stage-amber); }
+.scene-path {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:3px 7px;
+  align-items:baseline;
+  padding:6px 0;
+  border-bottom:1px solid #36506c;
+}
+.scene-path:last-child { border-bottom:0; }
+.scene-path code {
+  font-weight:700;
+  color:var(--color,#eef5ff);
+}
+.scene-path span { overflow-wrap:anywhere; }
+.scene-path small { grid-column:2; color:#c5d5eb; font-size:12px; }
+.scene-path.tone-pruned small { color:var(--stage-purple); }
+.scene-bar {
+  display:grid;
+  grid-template-columns:77px minmax(0,1fr) auto;
+  align-items:center;
+  gap:7px;
+  margin-top:9px;
+}
+.scene-bar-track { background:#334963; height:10px; border-radius:3px; }
+.scene-bar-fill { background:var(--color); display:block; height:100%; border-radius:3px; }
+.scene-bar strong { font-variant-numeric:tabular-nums; }
+.scene-result {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:5px 10px;
+  margin-top:13px;
+  padding-top:10px;
+  border-top:1px solid #4c6588;
+}
+.scene-result strong {
+  color:var(--color,#eef5ff);
+  font-size:clamp(16px,1.9vw,25px);
+  line-height:1.15;
+}
+.scene-result span { color:#c5d5eb; font-size:13px; }
+.presentation-controls {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:12px clamp(12px,3vw,39px);
+  border-bottom:1px solid #374e6e;
+}
+.presentation-controls button {
+  color:#eef5ff;
+  background:#233d5c;
+  border-color:#476385;
+}
+.presentation-controls button:hover { background:#2b4b71; }
+.presentation-controls .presentation-run {
+  min-width:111px;
+  color:#132239;
+  background:var(--stage-teal);
+  border-color:var(--stage-teal);
+  font-weight:750;
+}
+.presentation-controls .presentation-run:hover { background:#a0f4e3; }
+.presentation-arrows { display:flex; gap:5px; }
+#presentation-status { color:#c5d5eb; font-variant-numeric:tabular-nums; }
+#presentation-evidence { margin-left:auto; }
+@media(max-width:850px) {
+  .presentation-scene { grid-template-columns:1fr; min-height:auto; }
+}
+@media(max-width:600px) {
+  .app-brand span { display:none; }
+  .mode-switch button { padding:6px 8px; font-size:12px; }
+  .presentation-lead { grid-template-columns:1fr; gap:9px; padding-bottom:14px; }
+  #presentation-chapters button { padding:4px 9px; font-size:12px; }
+  #presentation-evidence { margin-left:0; }
+}
+</style>
 </head>
 <body>
-<header><div class="mast"><div><div class="eyebrow">ADBMS / source investigation</div><h1>SQLite observed join search</h1><p class="subtitle">Follow real planner decisions, one retained generation at a time.</p></div><div class="offline">● Offline evidence replay</div></div></header>
+<header class="app-header" id="app-header"><div class="mast">
+ <div class="app-brand">SQLite <span>Query optimization</span></div>
+ <nav class="mode-switch" aria-label="Viewer mode">
+  <button type="button" id="show-presentation" aria-pressed="false" hidden>Presentation</button>
+  <button type="button" id="show-explorer" aria-pressed="true">Trace explorer</button>
+ </nav>
+</div></header>
 <div class="template-notice" id="template-notice" hidden>
  <p>This file is the viewer template. <a href="./index.html">Open the offline viewer with SQLite’s captured traces.</a></p>
 </div>
+<main id="presentation" hidden>
+ <div class="presentation-lead">
+  <div>
+   <p class="presentation-kicker">SQLite 3.54.1 · Recorded optimizer experiment</p>
+   <h1>Can SQLite skip disconnected join paths?</h1>
+  </div>
+  <p>A visual replay of one change to the query planner, from the join graph to the measured tradeoffs.</p>
+ </div>
+ <nav id="presentation-chapters" aria-label="Demo chapters"></nav>
+ <section class="presentation-stage" aria-labelledby="scene-title">
+  <div class="presentation-controls">
+   <button class="presentation-run" type="button" id="presentation-run">Run demo</button>
+   <div class="presentation-arrows">
+    <button type="button" id="presentation-back" aria-label="Previous chapter">←</button>
+    <button type="button" id="presentation-next" aria-label="Next chapter">→</button>
+   </div>
+   <span id="presentation-status" role="status"></span>
+   <button type="button" id="presentation-evidence">Inspect this evidence <span aria-hidden="true">↗</span></button>
+  </div>
+  <div class="presentation-scene" id="presentation-scene">
+   <div class="scene-copy" aria-live="polite">
+    <p class="scene-context" id="scene-context"></p>
+    <h2 id="scene-title"></h2>
+    <p id="scene-explanation"></p>
+   </div>
+   <div class="scene-graphic" id="scene-graphic"></div>
+  </div>
+ </section>
+</main>
 <main id="viewer-main">
 <div id="error" role="alert"></div>
 <div class="toolbar">
@@ -868,19 +1186,342 @@ function render(){
  renderJoinGraph(run);renderPaths(pass,block);renderEvents(round);renderDetail();renderComparison();
  renderSearchView();
 }
+// Each chapter points to the same recorded run that supplies its graphic.
+let demoScenes = [];
+let demoIndex = 0;
+let demoTimer = null;
+let demoStarted = false;
+let demoFinished = false;
+
+function recordedPair(query) {
+  return ["baseline", "modified"].map(config => bundle.runs[prefixRun(query, config)]);
+}
+
+function recordedBlock(run) {
+  return run.trace.blocks[0];
+}
+
+function recordedOrder(run, path, pass = recordedBlock(run).passes.at(-1)) {
+  return labels(path, pass).map(alias => run.graph.nodes.find(node => node.id === alias).table);
+}
+
+function sceneJoin(nodes, missing = false) {
+  const diagram = dom("div", {class: "scene-join", role: "group",
+    "aria-label": nodes.map(node => node.table).join(missing ? " has no direct join to " : " joins to ")});
+  for (const node of nodes) {
+    if (diagram.childElementCount) {
+      diagram.append(dom("div", {class: missing ? "scene-edge missing" : "scene-edge", "aria-hidden": "true"}));
+    }
+    const tile = dom("div", {class: "scene-node"});
+    tile.append(dom("strong", {}, node.table));
+    if (node.id) tile.append(dom("code", {}, node.id));
+    diagram.append(tile);
+  }
+  return diagram;
+}
+
+function scenePath(path, order, note, tone) {
+  const row = dom("div", {class: `scene-path tone-${tone}`});
+  row.append(dom("code", {}, path), dom("span", {}, order.join(" → ")), dom("small", {}, note));
+  return row;
+}
+
+function sceneResult(value, note, tone) {
+  const row = dom("div", {class: `scene-result tone-${tone}`});
+  row.append(dom("strong", {}, value), dom("span", {}, note));
+  return row;
+}
+
+function sceneBar(name, count, maximum, tone) {
+  const row = dom("div", {class: `scene-bar tone-${tone}`});
+  const track = dom("div", {class: "scene-bar-track", "aria-hidden": "true"});
+  track.append(dom("span", {class: "scene-bar-fill", style: `width:${100 * count / maximum}%`}));
+  row.append(dom("span", {class: "scene-label"}, name), track, dom("strong", {}, count.toLocaleString("en-US")));
+  return row;
+}
+
+function measuredTimes(original, modified, phase, divisor, unit) {
+  const numbers = [original, modified].map(run => run.experiment.timing?.[phase]?.median / divisor);
+  return numbers.every(Number.isFinite) ? `${numbers.map(n => n.toFixed(2)).join(" → ")} ${unit}` : null;
+}
+
+function regionScenes(original, modified) {
+  const base = recordedBlock(original);
+  const restricted = recordedBlock(modified);
+  const baseRound = base.passes[0].rounds[1];
+  const modRound = restricted.passes[0].rounds[1];
+  const kept = baseRound?.retained.find(row => row.path === "05");
+  const prune = modRound?.events.find(row => row.path === "05" && row.kind === "DisconnectedPrune");
+  if (!kept || !prune) return [];
+  const pair = recordedOrder(original, kept.path, base.passes[0]);
+  return [
+    {
+      chapter: "Join graph",
+      context: "The question · Three-table region query",
+      title: "Which tables join directly?",
+      explanation: "Region joins to nation, and nation joins to customer. The planner tries different orders for reading those tables before it runs the query.",
+      tone: "teal", seconds: 10, run: original, depth: 1,
+      graphic(box) {
+        box.append(dom("span", {class: "scene-scale"}, "Lines represent equality predicates"),
+          sceneJoin(original.graph.nodes),
+          dom("p", {class: "scene-caption"}, "Nation connects region to customer. Region and customer have no direct join predicate."));
+      },
+    },
+    {
+      chapter: "Original search",
+      context: "The observation · Original SQLite",
+      title: "SQLite keeps a disconnected pair",
+      explanation: "SQLite can scan region and customer before reaching nation. Those two tables have no predicate to match their rows, so the partial plan pairs them before nation can filter the combinations.",
+      tone: "blue", seconds: 12, run: original, depth: 2,
+      graphic(box) {
+        box.append(dom("span", {class: "scene-scale"}, `Partial access path ${kept.path} · Two tables visited`),
+          sceneJoin(pair.map(table => ({table})), true),
+          sceneResult(`Path ${kept.path} retained`, `Estimated cost ${kept.cost} LogEst`, "original"));
+      },
+    },
+    {
+      chapter: "One rule",
+      context: "The experiment · Original vs. modified",
+      title: "Require a connection to the prefix",
+      explanation: "For eligible inner joins, each added table needs an equality predicate to a table already in the partial plan. Customer has no equality to region, so the modified planner rejects 05 before costing it.",
+      tone: "purple", seconds: 13, run: modified, depth: 2,
+      graphic(box) {
+        const grid = dom("div", {class: "scene-grid"});
+        for (const [name, run, round, tone] of [
+          ["Original SQLite", original, baseRound, "original"],
+          ["Modified SQLite", modified, modRound, "modified"],
+        ]) {
+          const group = dom("div", {class: `scene-group tone-${tone}`});
+          group.append(dom("strong", {class: "scene-label"}, name));
+          for (const path of round.retained) {
+            group.append(scenePath(path.path, recordedOrder(run, path.path, recordedBlock(run).passes[0]),
+              "Retained", tone));
+          }
+          if (run === modified) group.append(scenePath(prune.path, pair, "Pruned before costing", "pruned"));
+          grid.append(group);
+        }
+        const same = base.solution.path === restricted.solution.path && base.solution.cost === restricted.solution.cost;
+        box.append(dom("span", {class: "scene-scale"}, "Recorded decisions at depth two"), grid,
+          sceneResult(same ? `Same final path ${restricted.solution.path}` : `Modified final path ${restricted.solution.path}`,
+            recordedOrder(modified, restricted.solution.path).join(" → "), "modified"));
+      },
+    },
+  ];
+}
+
+function q8Scene(original, modified) {
+  const before = original.experiment.search.counts.costed;
+  const after = modified.experiment.search.counts.costed;
+  const samePlan = JSON.stringify(original.trace.eqp) === JSON.stringify(modified.trace.eqp);
+  const originalLimit = recordedBlock(original).path_limit;
+  const modifiedLimit = recordedBlock(modified).path_limit;
+  const capacity = originalLimit === modifiedLimit
+    ? `Both builds used a path limit of ${modifiedLimit} per round.`
+    : `The path limits per round were ${originalLimit} originally and ${modifiedLimit} after pruning.`;
+  const prepares = measuredTimes(original, modified, "prepare_ns", 1e3, "µs");
+  const executes = measuredTimes(original, modified, "execute_ns", 1e6, "ms");
+  return {
+    chapter: "TPC-H Q8",
+    context: "The measurement · TPC-H Q8, scale factor 1",
+    title: before > after && samePlan ? "Less planning work, same Q8 plan" : "Comparing the Q8 searches",
+    explanation: `Q8 joins ${recordedBlock(modified).table_count} table references. ${capacity}` +
+      (samePlan ? " Their final execution plans match." : ""),
+    tone: "teal", seconds: 13, run: modified, depth: 2,
+    graphic(box) {
+      const maximum = Math.max(before, after, 1);
+      box.append(dom("span", {class: "scene-scale"}, "Candidate cost evaluations across both solver passes"),
+        sceneBar("Original", before, maximum, "original"),
+        sceneBar("Modified", after, maximum, "modified"));
+      if (prepares) box.append(sceneResult(prepares, "Median statement preparation", "modified"));
+      if (executes) box.append(sceneResult(executes, "Median execution", "original"));
+    },
+  };
+}
+
+function factScene(original, modified) {
+  const runtime = measuredTimes(original, modified, "execute_ns", 1e3, "µs");
+  const fasterOriginal = original.experiment.timing?.execute_ns?.median <
+    modified.experiment.timing?.execute_ns?.median;
+  return {
+    chapter: "Tradeoff",
+    context: "The limit · Selective fact and dimension query",
+    title: fasterOriginal ? "A disconnected prefix can be faster" : "Why the rule has a tradeoff",
+    explanation: "The original plan looks up one row from each dimension first. Together, their keys make a two-column lookup into the fact table possible. Pruning forces the planner to visit the fact table earlier.",
+    tone: "amber", seconds: 12, run: modified, depth: 2,
+    graphic(box) {
+      box.append(dom("span", {class: "scene-scale"}, "Chosen loop orders"));
+      for (const [name, run, tone] of [
+        ["Original", original, "original"], ["Modified", modified, "modified"],
+      ]) {
+        const path = recordedBlock(run).solution.path;
+        const lookup = run.trace.eqp.find(line => line.includes("SEARCH f USING INDEX"))?.match(/\(([^)]+)\)/)?.[1];
+        box.append(scenePath(path, recordedOrder(run, path), lookup ? `${name} · Fact lookup on ${lookup}` : name, tone));
+      }
+      if (runtime) box.append(sceneResult(runtime, "Median execution · Original → modified", "tradeoff"));
+    },
+  };
+}
+
+function setupPresentation() {
+  stopPresentation();
+  const [original, modified] = recordedPair("join3");
+  demoScenes = original && modified ? regionScenes(original, modified) : [];
+  $("show-presentation").hidden = !demoScenes.length;
+  if (!demoScenes.length) return;
+  const q8 = recordedPair("q8_default");
+  const fact = recordedPair("fact_dimensions");
+  if (q8.every(Boolean)) demoScenes.push(q8Scene(...q8));
+  if (fact.every(Boolean)) demoScenes.push(factScene(...fact));
+  demoIndex = 0;
+  demoStarted = demoFinished = false;
+  $("presentation-chapters").replaceChildren(...demoScenes.map((scene, i) => {
+    const button = dom("button", {type: "button"}, scene.chapter);
+    button.addEventListener("click", () => goToChapter(i));
+    return button;
+  }));
+  showChapter();
+}
+
+function setViewerMode(mode) {
+  const presenting = mode === "presentation" && demoScenes.length > 0;
+  if (presenting) {
+    toggleReplay(false);
+  } else {
+    stopPresentation();
+  }
+  $("presentation").hidden = !presenting;
+  $("viewer-main").hidden = presenting;
+  $("show-presentation").setAttribute("aria-pressed", String(presenting));
+  $("show-explorer").setAttribute("aria-pressed", String(!presenting));
+}
+
+function openRecordedRun(index, depth, pass = 0) {
+  setViewerMode("explorer");
+  state.run = index;
+  state.pass = Math.max(0, Math.trunc(pass));
+  state.round = Math.max(0, Math.trunc(depth) - 1);
+  state.selection = null;
+  $("run").value = index;
+  updatePasses();
+  render();
+}
+
+function openViewerLocation() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const index = bundle.runs.findIndex(run => run.id === params.get("run"));
+  if (index >= 0) {
+    openRecordedRun(index, Number(params.get("depth")) || 2, Number(params.get("pass")) || 0);
+  } else {
+    setViewerMode(params.get("view") === "explorer" ? "explorer" : "presentation");
+  }
+}
+
+function showChapter() {
+  const scene = demoScenes[demoIndex];
+  text($("scene-context"), scene.context);
+  text($("scene-title"), scene.title);
+  text($("scene-explanation"), scene.explanation);
+  $("presentation-scene").style.setProperty("--stage-accent", `var(--stage-${scene.tone})`);
+  const graphic = dom("div", {class: "scene-graphic scene-enter", id: "scene-graphic"});
+  scene.graphic(graphic);
+  $("scene-graphic").replaceWith(graphic);
+  for (const [i, button] of [...$("presentation-chapters").children].entries()) {
+    if (i === demoIndex) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  }
+  $("presentation-back").disabled = demoIndex === 0;
+  $("presentation-next").disabled = demoIndex === demoScenes.length - 1;
+  updatePresentationControls();
+}
+
+function updatePresentationControls() {
+  if (!demoScenes.length) return;
+  let action = "Run demo";
+  let status = `${demoIndex + 1} of ${demoScenes.length} · ${demoScenes.reduce((s, x) => s + x.seconds, 0)} sec replay`;
+  if (demoTimer !== null) {
+    action = "Pause";
+    status = `${demoIndex + 1} of ${demoScenes.length} · Playing`;
+  } else if (demoFinished) {
+    action = "Run again";
+    status = "Replay complete";
+  } else if (demoStarted) {
+    action = "Resume";
+    status = `${demoIndex + 1} of ${demoScenes.length} · Paused`;
+  }
+  text($("presentation-run"), action);
+  text($("presentation-status"), status);
+}
+
+function stopPresentation() {
+  clearTimeout(demoTimer);
+  demoTimer = null;
+  updatePresentationControls();
+}
+
+function queueNextChapter() {
+  demoTimer = setTimeout(() => {
+    demoTimer = null;
+    if (demoIndex === demoScenes.length - 1) {
+      demoFinished = true;
+      updatePresentationControls();
+      return;
+    }
+    demoIndex++;
+    showChapter();
+    queueNextChapter();
+  }, demoScenes[demoIndex].seconds * 1000);
+  updatePresentationControls();
+}
+
+function goToChapter(index) {
+  const playing = demoTimer !== null;
+  stopPresentation();
+  demoIndex = index;
+  demoFinished = false;
+  showChapter();
+  if (playing) queueNextChapter();
+}
+
+$("presentation-run").addEventListener("click", () => {
+  if (demoTimer !== null) {
+    stopPresentation();
+    return;
+  }
+  if (!demoStarted || demoFinished) goToChapter(0);
+  demoStarted = true;
+  queueNextChapter();
+});
+$("presentation-back").addEventListener("click", () => goToChapter(demoIndex - 1));
+$("presentation-next").addEventListener("click", () => goToChapter(demoIndex + 1));
+$("show-presentation").addEventListener("click", () => setViewerMode("presentation"));
+$("show-explorer").addEventListener("click", () => setViewerMode("explorer"));
+$("presentation-evidence").addEventListener("click", () => {
+  const {run, depth} = demoScenes[demoIndex];
+  $("event-filter").value = "all";
+  $("search-view").value = "expansion";
+  openRecordedRun(bundle.runs.indexOf(run), depth);
+  $("run").focus();
+});
+
 $('run').addEventListener('change',()=>{state.run=Number($('run').value);state.pass=0;state.round=1;state.selection=null;updatePasses();render();});
 $('open-prefix').addEventListener('click',()=>selectPrefixRun(current().run.id,'baseline'));
 $('prefix-config').addEventListener('change',()=>selectPrefixRun(current().run.experiment.query,$('prefix-config').value));
 $('pass').addEventListener('change',()=>{state.pass=Number($('pass').value);state.round=0;state.selection=null;render();});
 for(const [id,delta] of [['prev',-1],['next',1]])$(''+id).addEventListener('click',()=>{state.round+=delta;state.selection=null;render();});
 $('event-filter').addEventListener('change',()=>renderEvents(current().round));
-$('file').addEventListener('change',async()=>{try{const file=$('file').files[0];if(file)load(JSON.parse(await file.text()));}catch(e){text($('error'),e.message);$('error').style.display='block';}});
+$('file').addEventListener('change',async()=>{try{const file=$('file').files[0];if(file){load(JSON.parse(await file.text()));setupPresentation();setViewerMode('explorer');}}catch(e){text($('error'),e.message);$('error').style.display='block';}});
 const embeddedData = $('project-data').textContent;
 if (embeddedData.trim().startsWith('__')) {
+  $('app-header').hidden = true;
   $('template-notice').hidden = false;
   $('viewer-main').hidden = true;
 } else {
-  try{load(JSON.parse(embeddedData));const params=new URLSearchParams(location.hash.slice(1));if(params.has('run')){const index=bundle.runs.findIndex(r=>r.id===params.get('run'));if(index>=0){state.run=index;state.pass=Math.min(Math.max(0,Number(params.get('pass'))||0),bundle.runs[index].trace.blocks[0].passes.length-1);updatePasses();state.round=Math.min(Math.max(0,(Number(params.get('depth'))||2)-1),current().pass.rounds.length-1);$('run').value=index;render();}}}catch(e){text($('error'),e.message);$('error').style.display='block';}
+  try{
+   load(JSON.parse(embeddedData));
+   setupPresentation();
+   openViewerLocation();
+   window.addEventListener('hashchange',openViewerLocation);
+  }catch(e){text($('error'),e.message);$('error').style.display='block';}
 }
 </script>
 </body>

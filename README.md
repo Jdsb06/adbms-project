@@ -8,9 +8,12 @@ SF1 and never changes the baseline database during evidence capture.
 
 ## Start here
 
-1. Open **[viewer/index.html](viewer/index.html)** directly in a browser. No
-   server, installation, network, or database connection is needed for replay.
-2. Open **3 tables · region chain** at **2 / 3 tables** in **Expand this round**.
+1. Open **[viewer/index.html](viewer/index.html)** directly in a browser and
+   press **Run demo** for the one-minute presentation. The five chapters cover
+   the join graph, the original search, the pruning rule, Q8 and the tradeoff.
+   Replay needs only a browser.
+2. In **Trace explorer**, open **3 tables · region chain** at **2 / 3 tables**
+   in **Expand this round**.
    Follow each surviving starting path to its two next-table orders. Select
    `02`, `04` and `03` under `r → n` to compare a replacement, a retained
    index search and a lookup that needs customer first. Read the **Access code legend**
@@ -131,9 +134,10 @@ full SF1 Q8 and a synthetic workload where pruning makes the plan worse.
 See the [experiment report](experiments/connected-prefix/README.md) and
 [five-to-eight-minute live demo](docs/connected-prefix-demo.md).
 
-Open [the offline viewer](viewer/index.html#run=join3-modified&depth=2)
-at generation two, then use **Optimizer configuration** to switch between
-the two captures. The saved viewer needs only a browser.
+Use **Inspect this evidence** in the presentation to open the corresponding
+recorded trace. The [region comparison](viewer/index.html#run=join3-modified&depth=2)
+links directly to generation two. Use **Optimizer configuration** there to
+switch between the two captures.
 
 ```bash
 bash scripts/build_connected_prefix.sh baseline trace

@@ -12,7 +12,13 @@ python3 -m unittest discover -s tests -v
 
 ## 0:00–1:30 · Show why `05` is legal in SQLite
 
-Open [the region comparison](../viewer/index.html#run=join3-baseline&depth=2).
+Open [the offline presentation](../viewer/index.html) and press **Run demo**.
+The five chapters play for about a minute. For a live explanation, select
+**One rule** and use **Inspect this evidence** to jump to the recorded
+`05` rejection. The blue original and teal modified columns label the
+comparison. Purple marks the prune, and amber marks the execution tradeoff.
+
+For a manual walkthrough, open [the region comparison](../viewer/index.html#run=join3-baseline&depth=2).
 Point to the edges `r — n — c` in **Logical join graph**. In **Expand this
 round**, path `05` is selected automatically. Read the access steps
 from left to right. A scan of the customer's index can start without any
