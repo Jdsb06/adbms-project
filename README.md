@@ -54,7 +54,9 @@ python3 scripts/capture_debugger.py
 
 The first command captures five independent read-only runs, checks the
 database's SHA-256 before and after, validates paths and EQP order, and rebuilds
-`viewer/index.html`. It prepares schema/statistics before enabling tracing,
+`viewer/index.html` with the original evidence. Run
+`python3 scripts/run_connected_prefix.py viewer` afterward to restore the
+combined viewer. Capture prepares schema/statistics before enabling tracing,
 avoiding initialization-query noise. The second command includes fresh
 captures and rejection tests for corrupt evidence. GDB needs local permission
 to trace a child process; a restricted agent sandbox may block `ptrace`.
@@ -120,6 +122,48 @@ Node through your development environment. The browser check exercises all
 runs, solver passes and rounds, evidence selection, import errors, a mobile
 viewport, and zero HTTP requests. It saves report figures under `output/figures`.
 
+## Connected-prefix experiment
+
+The optional join-search policy prunes a new table when its direct equality
+neighbors have no overlap with the current prefix. The three-table trace
+shows `05` rejected and `046` still chosen. The experiment also measures
+full SF1 Q8 and a synthetic workload where pruning makes the plan worse.
+See the [experiment report](experiments/connected-prefix/README.md) and
+[five-to-eight-minute live demo](docs/connected-prefix-demo.md).
+
+Open [the offline viewer](viewer/index.html#run=join3-modified&depth=2)
+at generation two, then use **Optimizer configuration** to switch between
+the two captures. The saved viewer needs only a browser.
+
+```bash
+bash scripts/build_connected_prefix.sh baseline trace
+bash scripts/build_connected_prefix.sh modified trace
+python3 scripts/run_connected_prefix.py traces
+python3 -m unittest discover -s tests -v
+
+bash scripts/build_connected_prefix.sh baseline timing
+bash scripts/build_connected_prefix.sh modified timing
+python3 scripts/run_connected_prefix.py timing
+python3 scripts/run_connected_prefix.py viewer
+python3 scripts/plot_connected_prefix.py
+```
+
+The two trace shells are `build/connected-prefix/baseline-trace/sqlite3d`
+and `build/connected-prefix/modified-trace/sqlite3d`. To run either directly,
+replace `modified` with `baseline` in the command and the replay file name.
+
+```bash
+build/connected-prefix/modified-trace/sqlite3d -readonly data/tpch-sf1/tpch.db \
+  '.read experiments/connected-prefix/traces/join3-modified.commands.txt'
+```
+
+Both configurations build from the pinned source with separate build
+directories. Only the modified configuration defines
+`SQLITE_EXPERIMENT_CONNECTED_PREFIX`. The timing command statically links
+separate benchmark executables, measures preparation and execution separately,
+and writes individual trials and summaries to
+[experiment results](experiments/connected-prefix/results).
+
 ## Deliverables and evidence
 
 - `viewer/`: HTML template, round expansion code, and generated offline viewer.
@@ -131,9 +175,9 @@ viewport, and zero HTTP requests. It saves report figures under `output/figures`
 - `output/report/`: Word/PDF report and populated Markdown.
 - `tests/`: parser, fresh-capture, and optional browser checks.
 
-SQLite source and public APIs are unchanged. The original source tree's
-`AGENTS.md` applies if future work modifies that tree. Existing tracked build
-artifacts and downloads have not been removed as part of this investigation.
+The original study's debug binary, traces and report remain available.
+The optional connected-prefix changes follow the pinned SQLite source tree's
+`AGENTS.md`. Both configurations use the existing SQLite public APIs.
 
 ## Research references
 
