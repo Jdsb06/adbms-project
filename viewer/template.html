@@ -27,6 +27,15 @@
 [data-kind="New"] { --decision-ink:#08675a; --decision-bg:#e0f3e9; --decision-edge:#368e78; }
 [data-kind="Update"] { --decision-ink:#185685; --decision-bg:#e4effb; --decision-edge:#5280ad; }
 [data-kind="Skip"] { --decision-ink:#952d36; --decision-bg:#fbe9eb; --decision-edge:#bd6470; }
+[data-kind="DisconnectedPrune"] { --decision-ink:#693784; --decision-bg:#f3eafa; --decision-edge:#8955a2; }
+.kind-DisconnectedPrune { color:#693784; }
+.prefix-panel { grid-column:1/-1; }
+.prefix-panel tbody tr { cursor:default; }
+.prefix-panel td, .prefix-panel th { overflow-wrap:anywhere; }
+.prefix-panel tbody th { position:static; }
+.prefix-panel [aria-current="true"] { background:#e8f5f1; }
+.prefix-round { font-variant-numeric:tabular-nums; }
+#prefix-config-field[hidden], #prune-legend[hidden] { display:none; }
 [data-kind="Ineligible"] { --decision-ink:#6a4314; --decision-bg:#fff2d9; --decision-edge:#a17435; }
 [data-kind="Unlogged"] { --decision-ink:#4f5d6c; --decision-bg:#eff2f5; --decision-edge:#8795a1; }
 .branch-grid {
@@ -108,12 +117,23 @@
 <div id="error" role="alert"></div>
 <div class="toolbar">
  <div class="field"><label for="run">Query and experiment</label><select id="run"></select></div>
+ <button type="button" id="open-prefix" hidden>Compare prefix pruning</button>
+ <div class="field" id="prefix-config-field" hidden><label for="prefix-config">Optimizer configuration</label><select id="prefix-config"><option value="baseline">Original SQLite</option><option value="modified">Modified SQLite</option></select></div>
  <div class="field"><label for="pass">Solver pass</label><select id="pass"></select></div>
  <div class="field"><label>Retained generation</label><div class="navigation"><button id="prev" aria-label="Previous round">←</button><span id="round-label" aria-live="polite"></span><button id="next" aria-label="Next round">→</button></div></div>
  <label class="file-label" for="file">Open evidence JSON<input type="file" id="file" accept=".json,application/json"></label>
 </div>
 <div class="stats"><div class="stat"><div class="caption">Table references</div><strong id="stat-tables"></strong><span>Aliases remain separate</span></div><div class="stat"><div class="caption">Retained path limit N</div><strong id="stat-limit"></strong><span>Source-derived; verify mxChoice in GDB</span></div><div class="stat"><div class="caption">Retained this round</div><strong id="stat-retained"></strong><span>Authoritative round-end snapshot</span></div><div class="stat"><div class="caption">Logged decisions this round</div><strong id="stat-events"></strong><span id="stat-kinds"></span></div></div>
 <div class="grid">
+ <section class="panel prefix-panel" id="prefix-comparison" hidden>
+  <div class="panel-head"><h2>Connected-prefix comparison</h2><span class="badge" id="prefix-mode"></span></div>
+  <p class="note prefix-round" id="prefix-round"></p>
+  <details id="prefix-totals">
+   <summary>Compare totals, final plans, and timings</summary>
+   <p class="note">Counts sum the recorded solver generations. Timing cells show the median and interquartile interval from separate non-tracing builds.</p>
+   <div class="scroll"><table id="prefix-metrics" aria-label="Baseline and modified optimizer metrics"></table></div>
+  </details>
+ </section>
  <section class="panel search-panel">
   <div class="panel-head">
    <h2>Join search</h2>
@@ -159,6 +179,7 @@
     <span class="decision" data-kind="New" title="Entered the current buffer">New</span>
     <span class="decision" data-kind="Update" title="Replaced a named competing path">Update</span>
     <span class="decision" data-kind="Skip" title="Rejected after costing">Skip</span>
+    <span class="decision" id="prune-legend" data-kind="DisconnectedPrune" title="Recorded rejection before costing" hidden>Connectivity prune</span>
     <span class="decision" data-kind="Ineligible" title="Screened before costing">Ineligible · inferred</span>
     <span class="decision" data-kind="Unlogged" title="No matching logged decision or identified screen">Unlogged</span>
    </div>
@@ -178,12 +199,12 @@
  </section>
  <section class="panel graph-panel"><div class="panel-head"><h2>Logical join graph</h2><span class="badge">SQL predicates</span></div><div class="graph-wrap"><svg id="join-graph" role="img" aria-label="Logical join graph with distinct aliases"></svg></div><p class="note" id="graph-note"></p></section>
  <section class="panel plan-panel"><div class="panel-head"><h2>Chosen execution order</h2><div class="badges"><span id="version" class="badge"></span><span id="heuristic" class="badge green"></span></div></div><div id="final-order" class="join-order"></div><p class="note">Outer loop → inner loop. Bloom filters and sorting are annotations, not extra joined tables.</p><pre id="eqp"></pre><div class="comparison" id="comparison"></div></section>
- <section class="panel events-panel"><div class="panel-head"><h2>Candidate decisions</h2><select id="event-filter" class="small-select" aria-label="Filter candidate decisions"><option value="all">All logged decisions</option><option>New</option><option>Update</option><option>Skip</option></select></div><p class="note">New may replace an unnamed worst path. Update names a competing path. Skip records a considered rejection; dependency failures are not all logged.</p><div class="scroll"><table><thead><tr><th>Event</th><th>Access path and aliases</th><th>Cost</th><th>Rows</th><th>Line</th></tr></thead><tbody id="events"></tbody></table></div></section>
+ <section class="panel events-panel"><div class="panel-head"><h2>Candidate decisions</h2><select id="event-filter" class="small-select" aria-label="Filter candidate decisions"><option value="all">All logged decisions</option><option>New</option><option>Update</option><option>Skip</option><option id="filter-prunes" value="DisconnectedPrune" hidden>Connectivity prune</option></select></div><p class="note">New may replace an unnamed worst path. Update names a competing path. Skip follows cost evaluation. Connectivity prunes occur before cost evaluation.</p><div class="scroll"><table><thead><tr><th>Event</th><th>Access path and aliases</th><th>Cost</th><th>Rows</th><th>Line</th></tr></thead><tbody id="events"></tbody></table></div></section>
  <section class="panel detail-panel"><div class="panel-head"><h2>Evidence inspector</h2><span id="detail-kind" class="badge"></span></div><div id="detail"></div></section>
 </div>
 <details><summary>SQL and run provenance</summary><pre id="sql"></pre><pre id="provenance"></pre></details>
 <details><summary>Access-method generation and heuristic messages</summary><p class="note">These belong to access-method construction and cost adjustment. They are separate from the path decisions above.</p><pre id="access-log" class="raw"></pre></details>
-<footer><span id="footer-meta"></span><span>LogEst ≈ 10 × log₂(value). Cost is an estimate, not milliseconds. No execution-time claim.</span></footer>
+<footer><span id="footer-meta"></span><span>Planner costs use LogEst ≈ 10 × log₂(value). Benchmark timings use clock time.</span></footer>
 </main>
 <script id="project-data" type="application/json">__PROJECT_DATA__</script>
 <script>
@@ -196,6 +217,17 @@ function dom(tag,attrs={},label){const el=document.createElement(tag);for(const 
 function svg(tag,attrs={},label){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(label!==undefined)text(el,label);return el;}
 function current(){const run=bundle.runs[state.run],block=run.trace.blocks[0],pass=block.passes[state.pass],round=pass.rounds[state.round];return {run,block,pass,round};}
 function labels(path,pass=current().pass){return [...path].map(id=>pass.loops[id].alias);}
+function decisionLabel(kind){return kind==='DisconnectedPrune'?'Connectivity prune':kind;}
+function hasDisconnectedExtension(run,pass,path){
+ const joined=labels(path,pass),candidate=joined.pop();
+ return joined.length>0&&!run.graph.edges.some(e=>
+  (e.from===candidate&&joined.includes(e.to))||(e.to===candidate&&joined.includes(e.from)));
+}
+function disconnectedExplanation(run,pass,path){
+ const tables=labels(path,pass).map(alias=>run.graph.nodes.find(n=>n.id===alias)?.table||alias);
+ const candidate=tables.pop();
+ return `Rejected: no join predicate connects ${tables.join(', ')} and ${candidate} in this partial path.`;
+}
 /*__EXPANSION_SCRIPT__*/
 function validateBundle(data){
  if(data?.schema_version!==1||data?.metadata?.sqlite_version!=='3.54.1'||!Array.isArray(data.runs)||!data.runs.length)throw Error('Unsupported evidence format. Expected project schema 1 and SQLite 3.54.1.');
@@ -203,17 +235,35 @@ function validateBundle(data){
   if(!run.graph?.nodes?.length||run.trace?.blocks?.length!==1||!Array.isArray(run.trace.raw_lines)||!Array.isArray(run.trace.eqp))throw Error('Incomplete evidence run. Use scripts/capture_traces.py to create project.json.');
   const b=run.trace.blocks[0];
   if(!b.solution?.path||!b.loops||!b.passes?.length||!Number.isInteger(b.path_limit))throw Error('Missing solver metadata.');
+  if(run.experiment){
+   const e=run.experiment;
+   const pair=data.runs.filter(r=>r.experiment?.query===e.query);
+   if(!e.query||!e.metadata?.captured_utc||!e.search?.counts||!e.search?.solution?.order||
+      pair.length!==2||!pair.some(r=>r.experiment.configuration==='baseline')||
+      !pair.some(r=>r.experiment.configuration==='modified')||
+      b.passes.some(p=>!p.prefix_mode||p.rounds.some(r=>!r.counts))){
+    throw Error('Incomplete connected-prefix comparison.');
+   }
+  }
   const aliases=new Set(run.graph.nodes.map(n=>n.id)),q8Aliases=new Set(['part','lineitem','orders','customer','n1','region','supplier','n2']);
   if(aliases.size!==b.table_count||aliases.size!==run.graph.nodes.length||aliases.size>8||[...Object.values(b.loops)].some(l=>!aliases.has(l.alias))||run.graph.edges.some(e=>!aliases.has(e.from)||!aliases.has(e.to))||(aliases.size>4&&[...aliases].some(a=>!q8Aliases.has(a))))throw Error('Unsupported or inconsistent project join graph.');
   for(const p of b.passes){
-   if(!p.loops||p.rounds?.length!==b.table_count)throw Error('Incomplete solver pass.');
+   if(!p.loops||p.rounds?.length!==(p.retry_depth??b.table_count))throw Error('Incomplete solver pass.');
    let parents=new Set(['']);
    for(let i=0;i<p.rounds.length;i++){
-    const r=p.rounds[i];if(r.depth!==i+1||!Array.isArray(r.events)||!r.retained?.length||r.retained.length>b.path_limit)throw Error('Invalid retained generation.');
+    const r=p.rounds[i];if(r.depth!==i+1||!Array.isArray(r.events)||!Array.isArray(r.retained)||Boolean(r.retained.length)===(r.depth===p.retry_depth)||r.retained.length>p.path_limit)throw Error('Invalid retained generation.');
     for(const row of [...r.retained,...r.events]){
      if(typeof row.path!=='string'||row.path.length!==r.depth||!parents.has(row.path.slice(0,-1)))throw Error('Invalid path depth or parent.');
      let mask=0;
      for(const id of row.path){const l=p.loops[id];if(!l||l.disabled_by_interstage||(mask&l.self_mask)||(l.prerequisite_mask&~mask))throw Error('Unknown or disabled access method, repeated reference, or unmet dependency.');mask|=l.self_mask;}
+     if(row.kind==='DisconnectedPrune'){
+      const last=p.loops[row.path.at(-1)];
+      if(p.prefix_mode!=='connected'||row.depth!==r.depth||row.self_mask!==last.self_mask||
+         row.prefix_mask!==(mask^last.self_mask)||!row.neighbor_mask||(row.neighbor_mask&row.prefix_mask)||
+         !hasDisconnectedExtension(run,p,row.path)||r.retained.some(x=>x.path===row.path)){
+        throw Error('Invalid connectivity prune.');
+      }
+     }
      if(!Number.isInteger(row.source_line)||!run.trace.raw_lines[row.source_line-1]?.includes(row.path))throw Error('Invalid raw trace reference.');
     }
     parents=new Set(r.retained.map(r=>r.path));
@@ -226,13 +276,13 @@ function validateBundle(data){
  }
 }
 function load(data){validateBundle(data);bundle=data;state.run=Math.max(0,bundle.runs.findIndex(r=>r.id==='join3'));state.pass=0;state.round=1;state.selection=null;const options=bundle.runs.map((r,i)=>dom('option',{value:i},r.title));$('run').replaceChildren(...options);$('run').value=state.run;$('error').style.display='none';updatePasses();render();}
-function updatePasses(){const b=bundle.runs[state.run].trace.blocks[0];state.pass=Math.min(state.pass,b.passes.length-1);$('pass').replaceChildren(...b.passes.map((p,i)=>dom('option',{value:i},`Pass ${i+1} · ${p.row_estimate===0?'without sort cost':'ordering considered'}`)));$('pass').value=state.pass;state.round=Math.min(state.round,b.passes[state.pass].rounds.length-1);}
+function updatePasses(){const b=bundle.runs[state.run].trace.blocks[0];state.pass=Math.min(state.pass,b.passes.length-1);$('pass').replaceChildren(...b.passes.map((p,i)=>dom('option',{value:i},`Pass ${i+1} · ${p.retry_of!==undefined?'unrestricted retry':p.row_estimate===0?'without sort cost':'ordering considered'}`)));$('pass').value=state.pass;state.round=Math.min(state.round,b.passes[state.pass].rounds.length-1);}
 function renderJoinGraph(run){
  const graph=$('join-graph');graph.replaceChildren();const count=run.graph.nodes.length,large=count>4,w=420,h=large?265:170;graph.setAttribute('viewBox',`0 0 ${w} ${h}`);
  const positions=large?{part:[55,45],lineitem:[170,45],orders:[305,45],customer:[305,125],n1:[305,210],region:[170,210],supplier:[55,125],n2:[55,210]}:Object.fromEntries(run.graph.nodes.map((n,i)=>[n.id,[50+i*(320/(count-1)),85]]));
  for(const edge of run.graph.edges){const [x1,y1]=positions[edge.from],[x2,y2]=positions[edge.to];const l=svg('line',{x1,y1,x2,y2,stroke:'#a0b8c5','stroke-width':2});l.append(svg('title',{},edge.predicate));graph.append(l);}
  for(const n of run.graph.nodes){const [x,y]=positions[n.id],g=svg('g');g.append(svg('rect',{x:x-43,y:y-20,width:86,height:40,rx:7,fill:n.filter?'#e8f5f1':'#f0f4f7',stroke:n.filter?'#7db7a9':'#bdcbd4'}),svg('text',{x,y:y+4,'text-anchor':'middle','font-size':12,fill:'#172b3a','font-weight':600},n.id),svg('title',{},`${n.id} → ${n.table}${n.role?' · '+n.role:''}${n.filter?' · '+n.filter:''}`));graph.append(g);}
- text($('graph-note'),large?'n1 is the customer nation; n2 is the supplier nation. Hover nodes and edges for filters and predicates.':'Green marks the filtered region. Hover an edge to read its equality predicate.');
+ text($('graph-note'),large?'n1 is the customer nation; n2 is the supplier nation. Hover nodes and edges for filters and predicates.':'Green marks filtered tables. Hover an edge to read its equality predicate.');
 }
 function renderPaths(pass,block){
  const graph=$('search-graph');graph.replaceChildren();const rounds=pass.rounds.slice(0,state.round+1),col=175,gap=42,maxRows=Math.max(...rounds.map(r=>r.retained.length)),width=Math.max(800,rounds.length*col+35),height=Math.max(200,maxRows*gap+66);graph.setAttribute('width',width);graph.setAttribute('height',height);graph.setAttribute('viewBox',`0 0 ${width} ${height}`);
@@ -242,24 +292,107 @@ function renderPaths(pass,block){
 }
 function renderEvents(round){
  const filter=$('event-filter').value,rows=round.events.filter(e=>filter==='all'||e.kind===filter),body=$('events');body.replaceChildren();
- for(const event of rows){const tr=dom('tr',{tabindex:0,'aria-label':`Inspect ${event.kind} path ${event.path}`}),kind=dom('td',{class:`event-kind kind-${event.kind}`},event.kind),path=dom('td',{class:'path'});path.append(dom('code',{},event.path),dom('div',{},labels(event.path).join(' → ')));tr.append(kind,path,dom('td',{},event.cost),dom('td',{},event.rows),dom('td',{},event.source_line));const select=()=>{state.selection={...event,pass:state.pass};body.querySelectorAll('tr').forEach(x=>x.classList.remove('selected'));tr.classList.add('selected');renderDetail();};tr.addEventListener('click',select);tr.addEventListener('keydown',e=>{if(e.key==='Enter'){select();}});body.append(tr);}
+ for(const event of rows){const tr=dom('tr',{tabindex:0,'aria-label':`Inspect ${decisionLabel(event.kind)} path ${event.path}`}),kind=dom('td',{class:`event-kind kind-${event.kind}`},decisionLabel(event.kind)),path=dom('td',{class:'path'});path.append(dom('code',{},event.path),dom('div',{},labels(event.path).join(' → ')));tr.append(kind,path,dom('td',{},event.cost??'—'),dom('td',{},event.rows??'—'),dom('td',{},event.source_line));const select=()=>{state.selection={...event,pass:state.pass};body.querySelectorAll('tr').forEach(x=>x.classList.remove('selected'));tr.classList.add('selected');renderDetail();};tr.addEventListener('click',select);tr.addEventListener('keydown',e=>{if(e.key==='Enter'){select();}});body.append(tr);}
  if(!rows.length){const tr=dom('tr');tr.append(dom('td',{colspan:5,class:'empty'},'No decisions match this filter.'));body.append(tr);}
 }
 function renderDetail(){
- const {run,pass,round}=current(),selection=state.selection||{...round.retained[0],kind:'Retained',pass:state.pass},p=current().block.passes[selection.pass],box=$('detail');box.replaceChildren();text($('detail-kind'),selection.kind);
+ const {run,pass,round}=current(),box=$('detail');box.replaceChildren();
+ const selection=state.selection||(round.retained[0]&&{...round.retained[0],kind:'Retained',pass:state.pass});
+ if(!selection){text($('detail-kind'),'Empty frontier');return;}
+ const p=current().block.passes[selection.pass];text($('detail-kind'),decisionLabel(selection.kind));
  box.append(dom('div',{class:'detail-title'},labels(selection.path,p).join(' → ')),dom('code',{},`Access-method path ${selection.path}`));
- const metrics=dom('div',{class:'metric-row'});for(const [label,value] of [['Cost LogEst',selection.cost],['Rows LogEst',selection.rows],['Approx rows',Number(2**(selection.rows/10)).toLocaleString(undefined,{maximumFractionDigits:1})]]){const cell=dom('div',{},label);cell.append(dom('b',{},value));metrics.append(cell);}box.append(metrics);
- const desc=selection.kind==='Retained'?'Present in the authoritative round-end snapshot.':selection.reason;box.append(dom('p',{class:'note'},desc));
+ if(selection.kind==='DisconnectedPrune'){
+  box.append(dom('p',{class:'note'},disconnectedExplanation(run,p,selection.path)),
+    dom('p',{class:'source-ref'},'Join-graph annotation. This extension was rejected before cost evaluation.'));
+ }else{
+  const metrics=dom('div',{class:'metric-row'});for(const [label,value] of [['Cost LogEst',selection.cost],['Rows LogEst',selection.rows],['Approx rows',Number(2**(selection.rows/10)).toLocaleString(undefined,{maximumFractionDigits:1})]]){const cell=dom('div',{},label);cell.append(dom('b',{},value));metrics.append(cell);}box.append(metrics);
+  const desc=selection.kind==='Retained'?'Present in the authoritative round-end snapshot.':selection.reason;
+  box.append(dom('p',{class:'note'},desc));
+ }
  if(selection.comparison)box.append(dom('p',{class:'note'},`${selection.comparison.relation==='was'?'Replaces':'Compared against'} ${selection.comparison.path}: ${labels(selection.comparison.path,p).join(' → ')}; cost ${selection.comparison.cost}, rows ${selection.comparison.rows}, unsorted cost ${selection.comparison.unsorted_cost}.`));
  for(const id of selection.path){const l=p.loops[id],row=dom('div',{class:'detail-loop'});row.append(dom('b',{},`${id} · ${l.access}`),dom('span',{},`  setup ${l.setup} / run ${l.run} / rows ${l.rows}; requires mask 0x${l.prerequisite_mask.toString(16)}`));box.append(row);}
  const line=selection.source_line;box.append(dom('p',{class:'source-ref'},`Raw trace line ${line} · ${run.id}`));const pre=dom('pre',{class:'raw'});text(pre,run.trace.raw_lines.slice(Math.max(0,line-3),line+2).map((s,i)=>`${Math.max(1,line-2)+i} ${s}`).join('\n'));box.append(pre);
 }
 function renderComparison(){const box=$('comparison');box.replaceChildren();for(const id of ['q8_default','q8_starquery_disabled']){const r=bundle.runs.find(r=>r.id===id);if(!r)continue;const b=r.trace.blocks[0],cell=dom('div');cell.append(dom('strong',{},r.setting==='default'?'Q8 default heuristic':'Q8 star heuristic disabled'),dom('span',{},`N=${b.path_limit} · New ${b.event_counts.New||0} · Update ${b.event_counts.Update||0} · Skip ${b.event_counts.Skip||0}`));box.append(cell);}}
+function prefixRun(query,configuration){
+ return bundle.runs.findIndex(r=>r.experiment?.query===query&&r.experiment.configuration===configuration);
+}
+function selectPrefixRun(query,configuration){
+ const index=prefixRun(query,configuration);
+ if(index<0)return;
+ state.run=index;state.selection=null;
+ $('run').value=index;updatePasses();render();
+}
+function timingCell(timing,phase,scale,unit){
+ const m=timing?.[phase];
+ if(!m)return 'Unavailable';
+ const value=ns=>Number(ns/scale).toLocaleString(undefined,{maximumFractionDigits:2});
+ return `${value(m.median)} ${unit} [${value(m.q1)}, ${value(m.q3)}]`;
+}
+function renderPrefixComparison(run,pass,round){
+ const experiment=run.experiment;
+ const pruning=experiment?.configuration==='modified';
+ $('open-prefix').hidden=Boolean(experiment)||prefixRun(run.id,'baseline')<0;
+ $('prefix-config-field').hidden=!experiment;
+ $('prefix-comparison').hidden=!experiment;
+ $('prune-legend').hidden=!pruning;
+ $('filter-prunes').hidden=!pruning;
+ if(!pruning&&$('event-filter').value==='DisconnectedPrune')$('event-filter').value='all';
+ if(!experiment)return;
+ $('prefix-config').value=experiment.configuration;
+ text($('prefix-mode'),`Recorded search mode · ${pass.prefix_mode}`);
+ const c=round.counts;
+ text($('prefix-round'),`Depth ${round.depth} · ${c.considered} extensions · ${c.prereq} unmet prerequisites · ${c.used} already visited · ${c.automatic} automatic-index rejections · ${c.disconnected} connectivity prunes · ${c.costed} cost evaluations · ${c.retained} retained`);
+ const runs=['baseline','modified'].map(config=>bundle.runs[prefixRun(experiment.query,config)].experiment);
+ const table=$('prefix-metrics'),head=dom('thead'),header=dom('tr');
+ header.append(dom('th',{scope:'col'},'Metric'));
+ runs.forEach((r,i)=>header.append(dom('th',{
+  scope:'col','aria-current':String(r.configuration===experiment.configuration),
+ },i===0?'Original SQLite':'Modified SQLite')));
+ head.append(header);
+ const body=dom('tbody');
+ const metrics=[
+  ['Candidate extensions',r=>r.search.counts.considered],
+  ['Connectivity prunes',r=>r.search.counts.disconnected],
+  ['Cost evaluations',r=>r.search.counts.costed],
+  ['Retained paths (generation sum)',r=>r.search.counts.retained],
+  ['New / Update / Skip',r=>['New','Update','Skip'].map(k=>r.search.event_counts[k]||0).join(' / ')],
+  ['Final join order',r=>r.search.solution.order.join(' → ')],
+  ['Final estimated cost (LogEst)',r=>r.search.solution.cost],
+  ['Preparation',r=>timingCell(r.timing,'prepare_ns',1e3,'µs')],
+  ['Execution',r=>timingCell(r.timing,'execute_ns',1e6,'ms')],
+  ['Result rows',r=>r.timing?.rows??'Unavailable'],
+ ];
+ for(const [label,value] of metrics){
+  const row=dom('tr');
+  row.append(dom('th',{scope:'row'},label),...runs.map(config=>dom('td',{},value(config))));
+  body.append(row);
+ }
+ table.replaceChildren(head,body);
+}
 function render(){
- const {run,block,pass,round}=current();text($('stat-tables'),block.table_count);text($('stat-limit'),block.path_limit);text($('stat-retained'),round.retained.length);text($('stat-events'),round.events.length);text($('stat-kinds'),['New','Update','Skip'].map(k=>`${round.events.filter(e=>e.kind===k).length} ${k}`).join(' · '));text($('round-label'),`${round.depth} / ${pass.rounds.length} tables`);$('prev').disabled=state.round===0;$('next').disabled=state.round===pass.rounds.length-1;text($('version'),`SQLite ${bundle.metadata.sqlite_version}`);text($('heuristic'),block.star_applied?'Star cost adjustment active':'No star cost adjustment');text($('final-order'),[...block.solution.path].map(id=>block.loops[id].alias).join(' → '));text($('eqp'),run.trace.eqp.join('\n'));text($('sql'),run.sql);text($('provenance'),JSON.stringify({setting:run.setting,source_id:bundle.metadata.sqlite_source_id,trace_mask:bundle.metadata.trace_mask,database_sha256:bundle.metadata.database.sha256,database_unchanged:bundle.metadata.database_unchanged,path_limit_basis:block.path_limit_basis},null,2));text($('access-log'),[...block.access_events,...block.annotations].sort((a,b)=>a.source_line-b.source_line).map(x=>`${x.source_line} ${x.raw}`).join('\n'));text($('footer-meta'),`Captured ${bundle.metadata.captured_utc.slice(0,10)} · ${run.id} · pass ${state.pass+1}`);renderJoinGraph(run);renderPaths(pass,block);renderEvents(round);renderDetail();renderComparison();
+ const {run,block,pass,round}=current();
+ const metadata=run.experiment?.metadata||bundle.metadata;
+ const kinds=run.experiment?.configuration==='modified'?['New','Update','Skip','DisconnectedPrune']:['New','Update','Skip'];
+ text($('stat-tables'),block.table_count);text($('stat-limit'),pass.path_limit);text($('stat-retained'),round.retained.length);text($('stat-events'),round.events.length);
+ text($('stat-kinds'),kinds.map(k=>`${round.events.filter(e=>e.kind===k).length} ${decisionLabel(k)}`).join(' · '));
+ text($('round-label'),`${round.depth} / ${block.table_count} tables`);$('prev').disabled=state.round===0;$('next').disabled=state.round===pass.rounds.length-1;
+ text($('version'),`SQLite ${bundle.metadata.sqlite_version}`);text($('heuristic'),block.star_applied?'Star cost adjustment active':'No star cost adjustment');
+ text($('final-order'),`${labels(block.solution.path,block.passes.at(-1)).join(' → ')} · cost ${block.solution.cost} LogEst`);
+ text($('eqp'),run.trace.eqp.join('\n'));text($('sql'),run.sql);
+ const provenance=run.experiment?{configuration:run.experiment.configuration,...metadata}:
+  {setting:run.setting,source_id:metadata.sqlite_source_id,trace_mask:metadata.trace_mask,
+   database_sha256:metadata.database.sha256,database_unchanged:metadata.database_unchanged,path_limit_basis:block.path_limit_basis};
+ text($('provenance'),JSON.stringify(provenance,null,2));
+ text($('access-log'),[...block.access_events,...block.annotations].sort((a,b)=>a.source_line-b.source_line).map(x=>`${x.source_line} ${x.raw}`).join('\n'));
+ text($('footer-meta'),`Captured ${metadata.captured_utc.slice(0,10)} · ${run.id} · pass ${state.pass+1}`);
+ renderPrefixComparison(run,pass,round);
+ renderJoinGraph(run);renderPaths(pass,block);renderEvents(round);renderDetail();renderComparison();
  renderSearchView();
 }
 $('run').addEventListener('change',()=>{state.run=Number($('run').value);state.pass=0;state.round=1;state.selection=null;updatePasses();render();});
+$('open-prefix').addEventListener('click',()=>selectPrefixRun(current().run.id,'baseline'));
+$('prefix-config').addEventListener('change',()=>selectPrefixRun(current().run.experiment.query,$('prefix-config').value));
 $('pass').addEventListener('change',()=>{state.pass=Number($('pass').value);state.round=0;state.selection=null;render();});
 for(const [id,delta] of [['prev',-1],['next',1]])$(''+id).addEventListener('click',()=>{state.round+=delta;state.selection=null;render();});
 $('event-filter').addEventListener('change',()=>renderEvents(current().round));

@@ -97,12 +97,13 @@ function expansionBranches(pass, round, prefixes, includeUsed) {
 }
 
 function decisionBadge(kind) {
-  return dom("span", {class: "decision", "data-kind": kind}, kind);
+  return dom("span", {class: "decision", "data-kind": kind}, decisionLabel(kind));
 }
 
 function outcome(candidate) {
   if (candidate.survived) return "Retained";
   if (candidate.replacedBy) return `Replaced by ${candidate.replacedBy}`;
+  if (candidate.kind === "DisconnectedPrune") return "Rejected before costing";
   if (candidate.kind === "New" || candidate.kind === "Update") return "Dropped before round end";
   return "";
 }
@@ -127,6 +128,13 @@ function renderBranchInspector(run, pass, candidate) {
   }
   inspector.append(steps);
   if (candidate.source_line) {
+    if (candidate.kind === "DisconnectedPrune") {
+      inspector.append(dom("p", {class: "note"}, disconnectedExplanation(run, pass, candidate.path)),
+        dom("p", {class: "source-ref"}, "Join-graph annotation. The trace below records the rejected path and its masks."),
+        dom("pre", {class: "raw"},
+          `Line ${candidate.source_line}  ${run.trace.raw_lines[candidate.source_line - 1]}`));
+      return;
+    }
     const metrics = `Estimated cost ${candidate.cost} · estimated rows ${candidate.rows} (LogEst)`;
     const comparison = candidate.comparison;
     const decision = comparison
@@ -135,6 +143,10 @@ function renderBranchInspector(run, pass, candidate) {
     inspector.append(dom("p", {class: "note"}, comparison
       ? decision + ". Estimates below use LogEst."
       : `${metrics}. ${decision}`));
+    if (candidate.survived && hasDisconnectedExtension(run, pass, candidate.path)) {
+      inspector.append(dom("p", {class: "source-ref"},
+        "Join-graph annotation. This retained path adds a table with no direct equality to the prefix."));
+    }
     if (comparison) {
       const choices = dom("div", {class: "cost-comparison", "aria-label": "Path estimates compared"});
       for (const [label, path] of [["Candidate", candidate], ["Competing path", comparison]]) {
@@ -207,7 +219,9 @@ function renderBranches({run, pass, round}, prefixes, prefixFilter) {
         if (status) button.append(dom("span", {
           class: candidate.survived ? "branch-outcome survived" : "branch-outcome",
         }, status));
-        if (candidate.source_line) button.append(dom("span", {class: "branch-cost"}, `Cost ${candidate.cost}`));
+        if (Number.isFinite(candidate.cost)) {
+          button.append(dom("span", {class: "branch-cost"}, `Cost ${candidate.cost}`));
+        }
         button.append(dom("span", {class: "branch-method"}, accessDescription(run, candidate.loop, true)));
         leaf.append(button);
         leaves.append(leaf);
@@ -247,9 +261,12 @@ function renderBranches({run, pass, round}, prefixes, prefixFilter) {
       selectBranch(entry);
     });
   }
-  const first = buttons.find(entry => entry.candidate.survived) || buttons[0];
+  const example = run.experiment?.query === "join3" && round.depth === 2
+    && buttons.find(entry => entry.candidate.path === "05");
+  const first = example || buttons.find(entry => entry.candidate.survived) || buttons[0];
   if (first) selectBranch(first);
   else $("branch-inspector").replaceChildren();
+  if (example) revealBranch(example.button);
   prepareReplay(buttons);
 }
 
