@@ -61,12 +61,12 @@ def query_definitions():
     return definitions
 
 
-def capture(cli, db, definition, timeout):
+def capture(cli, db, definition, timeout, trace_mask=TRACE_MASK):
     sql = (ROOT / definition["sql_file"]).read_text()
     # Initialize schema/statistics before enabling tracing to exclude internal SQL.
     setting = ".testctrl opt -starquery\n" if definition["setting"] == "starquery_disabled" else ""
     commands = (".bail on\nSELECT 1 FROM sqlite_stat1 LIMIT 1;\n" + setting +
-                f".wheretrace {TRACE_MASK}\n.print ===PROJECT_TRACE_BEGIN===\n" +
+                f".wheretrace {trace_mask}\n.print ===PROJECT_TRACE_BEGIN===\n" +
                 "EXPLAIN QUERY PLAN\n" + sql + "\n.wheretrace 0\n")
     proc = subprocess.run([str(cli), "-readonly", str(db)], input=commands,
                           text=True, capture_output=True, timeout=timeout, cwd=ROOT)
