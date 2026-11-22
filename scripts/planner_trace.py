@@ -25,7 +25,7 @@ LOOP = re.compile(
     r"^(?P<id>[0-9a-zA-Z])\s+(?P<table_position>\d+)\."
     r"(?P<self_mask>[0-9a-f]+)\.(?P<prerequisite_mask>[0-9a-f]+)\s+"
     r"(?P<access>\S+)(?:\s+(?P<equalities>\d+))?\s+"
-    r"f (?P<flags>[0-9a-f]+) N (?P<terms>\d+) cost\s+"
+    r"f (?P<flags>[0-9a-f]+) (?:N (?P<terms>\d+)|(?P<skip_terms>\d+)-(?P<skipped>\d+)) cost\s+"
     r"(?P<setup>-?\d+),\s*(?P<run>-?\d+),\s*(?P<rows>-?\d+)"
     r"(?: delta=(?P<star_delta>-?\d+))?$"
 )
@@ -56,7 +56,10 @@ PREFIX_RETRY = re.compile(r"^PrefixRetry depth=(\d+)$")
 def parse_loop(match, line_number):
     fields = match.groupdict()
     result = {k: int(fields[k]) for k in
-              ("table_position", "terms", "setup", "run", "rows")}
+              ("table_position", "setup", "run", "rows")}
+    result["terms"] = int(fields["terms"] or fields["skip_terms"])
+    if fields["skipped"] is not None:
+        result["skipped_columns"] = int(fields["skipped"])
     result.update({k: int(fields[k], 16) for k in
                    ("self_mask", "prerequisite_mask", "flags")})
     result.update(id=fields["id"], access=fields["access"],

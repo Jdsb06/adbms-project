@@ -61,22 +61,26 @@ def query_definitions():
     return definitions
 
 
-def capture(cli, db, definition, timeout, trace_mask=TRACE_MASK):
-    sql = (ROOT / definition["sql_file"]).read_text()
+def capture_sql(cli, db, sql, timeout, trace_mask=TRACE_MASK, setting=""):
     # Initialize schema/statistics before enabling tracing to exclude internal SQL.
-    setting = ".testctrl opt -starquery\n" if definition["setting"] == "starquery_disabled" else ""
     commands = (".bail on\nSELECT 1 FROM sqlite_stat1 LIMIT 1;\n" + setting +
                 f".wheretrace {trace_mask}\n.print ===PROJECT_TRACE_BEGIN===\n" +
                 "EXPLAIN QUERY PLAN\n" + sql + "\n.wheretrace 0\n")
     proc = subprocess.run([str(cli), "-readonly", str(db)], input=commands,
                           text=True, capture_output=True, timeout=timeout, cwd=ROOT)
     if proc.returncode or proc.stderr.strip():
-        raise TraceError(f"SQLite capture failed for {definition['id']}: {proc.stderr.strip()}")
+        raise TraceError(f"SQLite capture failed: {proc.stderr.strip()}")
     marker = "===PROJECT_TRACE_BEGIN===\n"
     if marker not in proc.stdout:
         raise TraceError("Missing trace marker")
     raw = proc.stdout.split(marker, 1)[1]
-    trace = parse_trace(raw)
+    return parse_trace(raw), raw, commands
+
+
+def capture(cli, db, definition, timeout, trace_mask=TRACE_MASK):
+    sql = (ROOT / definition["sql_file"]).read_text()
+    setting = ".testctrl opt -starquery\n" if definition["setting"] == "starquery_disabled" else ""
+    trace, raw, commands = capture_sql(cli, db, sql, timeout, trace_mask, setting)
     if len(trace["blocks"]) != 1:
         raise TraceError("Expected one warmed user-query optimizer invocation")
     if {x["alias"] for x in trace["blocks"][0]["loops"].values()} != {

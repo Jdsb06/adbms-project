@@ -1,0 +1,652 @@
+*** Optimizer Start *** (wctrlFlags: 0x240)
+    add: * 0.001.000         part                     f 800100 N 0 cost 0,192,156
+    add: * 0.001.004         part                     f 801101 N 1 cost 0,44,-1
+replace: * 0.001.000         part                     f 800100 N 0 cost 0,192,156
+   with: * 0.001.000         part.idx_part_type     0 f 800240 N 0 cost 0,187,156
+replace: * 0.001.000         part.idx_part_type     0 f 800240 N 0 cost 0,187,156
+   with: * 0.001.000         part.idx_part_type     1 f 810241 N 1 cost 0,114,103
+   skip: * 0.001.004         part.idx_part_type     2 f 811241 N 2 cost 0,44,0
+    add: * 1.002.000     supplier                     f 000100 N 0 cost 0,148,132
+    add: * 1.002.004     supplier                     f 001101 N 1 cost 0,40,0
+replace: * 1.002.000     supplier                     f 000100 N 0 cost 0,148,132
+   with: * 1.002.000     supplier.idx_supplier_nationkey  0 f 000240 N 0 cost 0,138,132
+    add: * 1.002.040     supplier.idx_supplier_nationkey  1 f 010241 N 1 cost 0,92,86
+    add: * 1.002.044     supplier.idx_supplier_nationkey  2 f 011241 N 2 cost 0,39,0
+    add: * 2.004.000     lineitem                     f 000100 N 0 cost 0,241,225
+    add: * 2.004.002     lineitem.idx_lineitem_suppkey  1 f 010201 N 1 cost 0,114,92
+    add: * 2.004.001     lineitem.idx_lineitem_partkey  1 f 010201 N 1 cost 0,74,49
+    add: * 2.004.008     lineitem._1                1 f 000201 N 1 cost 0,56,23
+    add: * 3.008.000       orders                     f 800100 N 0 cost 0,221,204
+    add: * 3.008.004       orders                     f 801101 N 1 cost 0,45,-1
+replace: * 3.008.000       orders                     f 800100 N 0 cost 0,221,204
+   with: * 3.008.000       orders.idx_orders_orderdate  0 f 000222 N 1 cost 0,207,185
+replace: * 3.008.000       orders.idx_orders_orderdate  0 f 000222 N 1 cost 0,207,185
+   with: * 3.008.000       orders.idx_orders_orderdate  0 f 000232 N 2 cost 0,167,145
+   skip: * 3.008.000       orders.idx_orders_orderdate  0 f 000212 N 1 cost 0,207,185
+    add: * 3.008.010       orders.idx_orders_custkey  1 f 810201 N 1 cost 0,66,39
+   skip: * 3.008.014       orders.idx_orders_custkey  2 f 811201 N 2 cost 0,46,-1
+    add: * 4.010.000     customer                     f 000100 N 0 cost 0,188,172
+    add: * 4.010.008     customer                     f 001101 N 1 cost 0,43,0
+replace: * 4.010.000     customer                     f 000100 N 0 cost 0,188,172
+   with: * 4.010.000     customer.idx_customer_nationkey  0 f 000240 N 0 cost 0,178,172
+    add: * 4.010.020     customer.idx_customer_nationkey  1 f 010241 N 1 cost 0,131,125
+    add: * 4.010.028     customer.idx_customer_nationkey  2 f 011241 N 2 cost 0,41,0
+    add: * 5.020.000           n1                     f 000100 N 0 cost 0,62,46
+    add: * 5.020.010           n1                     f 001101 N 1 cost 0,29,0
+replace: * 5.020.000           n1                     f 000100 N 0 cost 0,62,46
+   with: * 5.020.000           n1.idx_nation_regionkey  0 f 000240 N 0 cost 0,52,46
+    add: * 5.020.080           n1.idx_nation_regionkey  1 f 010241 N 1 cost 0,36,23
+    add: * 5.020.090           n1.idx_nation_regionkey  2 f 011241 N 2 cost 0,26,0
+    add: * 6.040.000           n2                     f 000100 N 0 cost 0,62,46
+    add: * 6.040.002           n2                     f 001101 N 1 cost 0,29,0
+    add: * 7.080.000       region                     f 004000 N 1 cost 63,45,43
+replace: * 7.080.000       region                     f 004000 N 1 cost 63,45,43
+   with: * 7.080.000       region                     f 800100 N 0 cost 0,39,3
+    add: * 7.080.020       region                     f 801101 N 1 cost 0,24,-1
+0 0.001.000         part.idx_part_type     1 f 810241 N 1 cost 0,114,103
+1 0.001.004         part                     f 801101 N 1 cost 0,44,-1
+2 1.002.000     supplier.idx_supplier_nationkey  0 f 000240 N 0 cost 0,138,132
+3 1.002.004     supplier                     f 001101 N 1 cost 0,40,0
+4 1.002.040     supplier.idx_supplier_nationkey  1 f 010241 N 1 cost 0,92,86
+5 1.002.044     supplier.idx_supplier_nationkey  2 f 011241 N 2 cost 0,39,0
+6 2.004.000     lineitem                     f 000100 N 0 cost 0,241,225
+7 2.004.002     lineitem.idx_lineitem_suppkey  1 f 010201 N 1 cost 0,114,92
+8 2.004.001     lineitem.idx_lineitem_partkey  1 f 010201 N 1 cost 0,74,49
+9 2.004.008     lineitem._1                1 f 000201 N 1 cost 0,56,23
+a 3.008.000       orders.idx_orders_orderdate  0 f 000232 N 2 cost 0,167,145
+b 3.008.004       orders                     f 801101 N 1 cost 0,45,-1
+c 3.008.010       orders.idx_orders_custkey  1 f 810201 N 1 cost 0,66,39
+d 4.010.000     customer.idx_customer_nationkey  0 f 000240 N 0 cost 0,178,172
+e 4.010.008     customer                     f 001101 N 1 cost 0,43,0
+f 4.010.020     customer.idx_customer_nationkey  1 f 010241 N 1 cost 0,131,125
+g 4.010.028     customer.idx_customer_nationkey  2 f 011241 N 2 cost 0,41,0
+h 5.020.000           n1.idx_nation_regionkey  0 f 000240 N 0 cost 0,52,46
+i 5.020.010           n1                     f 001101 N 1 cost 0,29,0
+j 5.020.080           n1.idx_nation_regionkey  1 f 010241 N 1 cost 0,36,23
+k 5.020.090           n1.idx_nation_regionkey  2 f 011241 N 2 cost 0,26,0
+l 6.040.000           n2                     f 000100 N 0 cost 0,62,46
+m 6.040.002           n2                     f 001101 N 1 cost 0,29,0
+n 7.080.000       region                     f 800100 N 0 cost 0,39,3
+o 7.080.020       region                     f 801101 N 1 cost 0,24,-1
+---- begin solver.  (nRowEst=0, nQueryLoop=0)
+Fact table lineitem(2), dimensions: part(0) supplier(1) orders(3)
+Increase SCAN cost of supplier to 242
+WhereLoops changed by star-query heuristic:
+2 1.002.000     supplier.idx_supplier_nationkey  0 f 000240 N 0 cost 0,242,132 delta=104
+PrefixSearch mode=connected capacity=18
+New    0 cost=114,103,112 order=0
+New    2 cost=242,132,240 order=0
+New    6 cost=241,225,239 order=0
+New    a cost=167,145,165 order=0
+New    d cost=178,172,176 order=0
+New    h cost=52 , 46, 50 order=0
+New    l cost=62 , 46, 60 order=0
+New    n cost=40 ,  3, 38 order=0
+PrefixCounts depth=1 considered=25 prereq=17 used=0 automatic=0 disconnected=0 costed=8 retained=8
+---- after round 0 ----
+ n cost=40  nrow=3   order=0
+ h cost=52  nrow=46  order=0
+ l cost=62  nrow=46  order=0
+ 0 cost=114 nrow=103 order=0
+ a cost=167 nrow=145 order=0
+ d cost=178 nrow=172 order=0
+ 6 cost=241 nrow=225 order=0
+ 2 cost=242 nrow=132 order=0
+DisconnectedPrune 02 depth=2 prefix=0x1 self=0x2 neighbors=0x44 reason=no_join_predicate
+New    06 cost=344,328,342 order=0
+Update 08 cost=177,152,175 order=0  was 06 cost=344,328,342 order=0
+DisconnectedPrune 0a depth=2 prefix=0x1 self=0x8 neighbors=0x14 reason=no_join_predicate
+DisconnectedPrune 0d depth=2 prefix=0x1 self=0x10 neighbors=0x28 reason=no_join_predicate
+DisconnectedPrune 0h depth=2 prefix=0x1 self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune 0l depth=2 prefix=0x1 self=0x40 neighbors=0x2 reason=no_join_predicate
+DisconnectedPrune 0n depth=2 prefix=0x1 self=0x80 neighbors=0x20 reason=no_join_predicate
+DisconnectedPrune 20 depth=2 prefix=0x2 self=0x1 neighbors=0x4 reason=no_join_predicate
+New    26 cost=373,357,371 order=0
+Update 27 cost=253,224,251 order=0  was 26 cost=373,357,371 order=0
+DisconnectedPrune 2a depth=2 prefix=0x2 self=0x8 neighbors=0x14 reason=no_join_predicate
+DisconnectedPrune 2d depth=2 prefix=0x2 self=0x10 neighbors=0x28 reason=no_join_predicate
+DisconnectedPrune 2h depth=2 prefix=0x2 self=0x20 neighbors=0x90 reason=no_join_predicate
+New    2l cost=241,178,239 order=0
+Update 2m cost=240,132,238 order=0  was 2l cost=241,178,239 order=0
+DisconnectedPrune 2n depth=2 prefix=0x2 self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   60 cost=339,328,337 order=0   vs 08 cost=177,152,175 order=0
+Skip   61 cost=271,224,269 order=0   vs 08 cost=177,152,175 order=0
+Skip   62 cost=467,357,465 order=0   vs 27 cost=253,224,251 order=0
+Skip   63 cost=267,225,265 order=0   vs 27 cost=253,224,251 order=0
+New    6a cost=392,370,390 order=0
+Update 6b cost=272,224,270 order=0  was 6a cost=392,370,390 order=0
+DisconnectedPrune 6d depth=2 prefix=0x4 self=0x10 neighbors=0x28 reason=no_join_predicate
+DisconnectedPrune 6h depth=2 prefix=0x4 self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune 6l depth=2 prefix=0x4 self=0x40 neighbors=0x2 reason=no_join_predicate
+DisconnectedPrune 6n depth=2 prefix=0x4 self=0x80 neighbors=0x20 reason=no_join_predicate
+DisconnectedPrune a0 depth=2 prefix=0x8 self=0x1 neighbors=0x4 reason=no_join_predicate
+DisconnectedPrune a2 depth=2 prefix=0x8 self=0x2 neighbors=0x44 reason=no_join_predicate
+Skip   a6 cost=386,370,384 order=0   vs 6b cost=272,224,270 order=0
+Update a9 cost=202,168,200 order=0  was 6b cost=272,224,270 order=0
+New    ad cost=323,317,321 order=0
+Update ae cost=191,145,189 order=0  was ad cost=323,317,321 order=0
+DisconnectedPrune ah depth=2 prefix=0x8 self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune al depth=2 prefix=0x8 self=0x40 neighbors=0x2 reason=no_join_predicate
+DisconnectedPrune an depth=2 prefix=0x8 self=0x80 neighbors=0x20 reason=no_join_predicate
+DisconnectedPrune d0 depth=2 prefix=0x10 self=0x1 neighbors=0x4 reason=no_join_predicate
+DisconnectedPrune d2 depth=2 prefix=0x10 self=0x2 neighbors=0x44 reason=no_join_predicate
+DisconnectedPrune d6 depth=2 prefix=0x10 self=0x4 neighbors=0xb reason=no_join_predicate
+Skip   da cost=339,317,337 order=0   vs ae cost=191,145,189 order=0
+Skip   dc cost=238,211,236 order=0   vs ae cost=191,145,189 order=0
+New    dh cost=225,218,223 order=0
+Update di cost=203,172,201 order=0  was dh cost=225,218,223 order=0
+DisconnectedPrune dl depth=2 prefix=0x10 self=0x40 neighbors=0x2 reason=no_join_predicate
+DisconnectedPrune dn depth=2 prefix=0x10 self=0x80 neighbors=0x20 reason=no_join_predicate
+DisconnectedPrune h0 depth=2 prefix=0x20 self=0x1 neighbors=0x4 reason=no_join_predicate
+DisconnectedPrune h2 depth=2 prefix=0x20 self=0x2 neighbors=0x44 reason=no_join_predicate
+DisconnectedPrune h6 depth=2 prefix=0x20 self=0x4 neighbors=0xb reason=no_join_predicate
+DisconnectedPrune ha depth=2 prefix=0x20 self=0x8 neighbors=0x14 reason=no_join_predicate
+Skip   hd cost=224,218,222 order=0   vs di cost=203,172,201 order=0
+Update hf cost=177,171,175 order=0  was di cost=203,172,201 order=0
+DisconnectedPrune hl depth=2 prefix=0x20 self=0x40 neighbors=0x2 reason=no_join_predicate
+New    hn cost=86 , 49, 84 order=0
+Update ho cost=73 , 45, 71 order=0  was hn cost=86 , 49, 84 order=0
+DisconnectedPrune l0 depth=2 prefix=0x40 self=0x1 neighbors=0x4 reason=no_join_predicate
+Skip   l2 cost=288,178,286 order=0   vs 2m cost=240,132,238 order=0
+Update l4 cost=138,132,136 order=0  was 2m cost=240,132,238 order=0
+DisconnectedPrune l6 depth=2 prefix=0x40 self=0x4 neighbors=0xb reason=no_join_predicate
+DisconnectedPrune la depth=2 prefix=0x40 self=0x8 neighbors=0x14 reason=no_join_predicate
+DisconnectedPrune ld depth=2 prefix=0x40 self=0x10 neighbors=0x28 reason=no_join_predicate
+DisconnectedPrune lh depth=2 prefix=0x40 self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune ln depth=2 prefix=0x40 self=0x80 neighbors=0x20 reason=no_join_predicate
+DisconnectedPrune n0 depth=2 prefix=0x80 self=0x1 neighbors=0x4 reason=no_join_predicate
+DisconnectedPrune n2 depth=2 prefix=0x80 self=0x2 neighbors=0x44 reason=no_join_predicate
+DisconnectedPrune n6 depth=2 prefix=0x80 self=0x4 neighbors=0xb reason=no_join_predicate
+DisconnectedPrune na depth=2 prefix=0x80 self=0x8 neighbors=0x14 reason=no_join_predicate
+DisconnectedPrune nd depth=2 prefix=0x80 self=0x10 neighbors=0x28 reason=no_join_predicate
+Update nh cost=59 , 49, 57 order=0  was ho cost=73 , 45, 71 order=0
+Update nj cost=49 , 26, 47 order=0  was nh cost=59 , 49, 57 order=0
+DisconnectedPrune nl depth=2 prefix=0x80 self=0x40 neighbors=0x2 reason=no_join_predicate
+PrefixCounts depth=2 considered=200 prereq=122 used=8 automatic=0 disconnected=42 costed=28 retained=7
+---- after round 1 ----
+ nj cost=49  nrow=26  order=0
+ l4 cost=138 nrow=132 order=0
+ 08 cost=177 nrow=152 order=0
+ hf cost=177 nrow=171 order=0
+ ae cost=191 nrow=145 order=0
+ a9 cost=202 nrow=168 order=0
+ 27 cost=253 nrow=224 order=0
+New    082 cost=394,284,392 order=0
+Update 083 cost=196,152,194 order=0  was 082 cost=394,284,392 order=0
+New    08a cost=319,297,317 order=0
+Update 08b cost=200,151,198 order=0  was 08a cost=319,297,317 order=0
+DisconnectedPrune 08d depth=3 prefix=0x5 self=0x10 neighbors=0x28 reason=no_join_predicate
+DisconnectedPrune 08h depth=3 prefix=0x5 self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune 08l depth=3 prefix=0x5 self=0x40 neighbors=0x2 reason=no_join_predicate
+DisconnectedPrune 08n depth=3 prefix=0x5 self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   270 cost=338,327,336 order=0   vs 083 cost=196,152,194 order=0
+Skip   271 cost=272,223,270 order=0   vs 083 cost=196,152,194 order=0
+New    27a cost=391,369,389 order=0
+Update 27b cost=273,223,271 order=0  was 27a cost=391,369,389 order=0
+DisconnectedPrune 27d depth=3 prefix=0x6 self=0x10 neighbors=0x28 reason=no_join_predicate
+DisconnectedPrune 27h depth=3 prefix=0x6 self=0x20 neighbors=0x90 reason=no_join_predicate
+New    27l cost=287,270,285 order=0
+Update 27m cost=262,224,260 order=0  was 27l cost=287,270,285 order=0
+DisconnectedPrune 27n depth=3 prefix=0x6 self=0x80 neighbors=0x20 reason=no_join_predicate
+DisconnectedPrune l40 depth=3 prefix=0x42 self=0x1 neighbors=0x4 reason=no_join_predicate
+Skip   l46 cost=373,357,371 order=0   vs 27m cost=262,224,260 order=0
+Update l47 cost=246,224,244 order=0  was 27m cost=262,224,260 order=0
+DisconnectedPrune l4a depth=3 prefix=0x42 self=0x8 neighbors=0x14 reason=no_join_predicate
+DisconnectedPrune l4d depth=3 prefix=0x42 self=0x10 neighbors=0x28 reason=no_join_predicate
+DisconnectedPrune l4h depth=3 prefix=0x42 self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune l4n depth=3 prefix=0x42 self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   a90 cost=282,271,280 order=0   vs 08b cost=200,151,198 order=0
+Skip   a91 cost=217,167,215 order=0   vs 08b cost=200,151,198 order=0
+Skip   a92 cost=410,300,408 order=0   vs 27b cost=273,223,271 order=0
+Update a93 cost=215,168,213 order=0  was 27b cost=273,223,271 order=0
+New    a9d cost=346,340,344 order=0
+Update a9e cost=217,168,215 order=0  was a9d cost=346,340,344 order=0
+DisconnectedPrune a9h depth=3 prefix=0xc self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune a9l depth=3 prefix=0xc self=0x40 neighbors=0x2 reason=no_join_predicate
+DisconnectedPrune a9n depth=3 prefix=0xc self=0x80 neighbors=0x20 reason=no_join_predicate
+DisconnectedPrune ae0 depth=3 prefix=0x18 self=0x1 neighbors=0x4 reason=no_join_predicate
+DisconnectedPrune ae2 depth=3 prefix=0x18 self=0x2 neighbors=0x44 reason=no_join_predicate
+Skip   ae6 cost=386,370,384 order=0   vs a9e cost=217,168,215 order=0
+Update ae9 cost=206,168,204 order=0  was a9e cost=217,168,215 order=0
+New    aeh cost=204,191,202 order=0
+Update aei cost=193,145,191 order=0  was aeh cost=204,191,202 order=0
+DisconnectedPrune ael depth=3 prefix=0x18 self=0x40 neighbors=0x2 reason=no_join_predicate
+DisconnectedPrune aen depth=3 prefix=0x18 self=0x80 neighbors=0x20 reason=no_join_predicate
+DisconnectedPrune hf0 depth=3 prefix=0x30 self=0x1 neighbors=0x4 reason=no_join_predicate
+DisconnectedPrune hf2 depth=3 prefix=0x30 self=0x2 neighbors=0x44 reason=no_join_predicate
+DisconnectedPrune hf6 depth=3 prefix=0x30 self=0x4 neighbors=0xb reason=no_join_predicate
+Skip   hfa cost=338,316,336 order=0   vs aei cost=193,145,191 order=0
+Skip   hfc cost=237,210,235 order=0   vs aei cost=193,145,191 order=0
+DisconnectedPrune hfl depth=3 prefix=0x30 self=0x40 neighbors=0x2 reason=no_join_predicate
+New    hfn cost=211,174,209 order=0
+Update hfo cost=198,170,196 order=0  was hfn cost=211,174,209 order=0
+DisconnectedPrune nj0 depth=3 prefix=0xa0 self=0x1 neighbors=0x4 reason=no_join_predicate
+DisconnectedPrune nj2 depth=3 prefix=0xa0 self=0x2 neighbors=0x44 reason=no_join_predicate
+DisconnectedPrune nj6 depth=3 prefix=0xa0 self=0x4 neighbors=0xb reason=no_join_predicate
+DisconnectedPrune nja depth=3 prefix=0xa0 self=0x8 neighbors=0x14 reason=no_join_predicate
+Skip   njd cost=204,198,202 order=0   vs hfo cost=198,170,196 order=0
+Update njf cost=157,151,155 order=0  was hfo cost=198,170,196 order=0
+DisconnectedPrune njl depth=3 prefix=0xa0 self=0x40 neighbors=0x2 reason=no_join_predicate
+PrefixCounts depth=3 considered=175 prereq=91 used=28 automatic=0 disconnected=28 costed=28 retained=7
+---- after round 2 ----
+ njf cost=157 nrow=151 order=0
+ aei cost=193 nrow=145 order=0
+ 083 cost=196 nrow=152 order=0
+ 08b cost=200 nrow=151 order=0
+ ae9 cost=206 nrow=168 order=0
+ a93 cost=215 nrow=168 order=0
+ l47 cost=246 nrow=224 order=0
+New    083a cost=319,297,317 order=0
+Update 083b cost=206,151,204 order=0  was 083a cost=319,297,317 order=0
+DisconnectedPrune 083d depth=4 prefix=0x7 self=0x10 neighbors=0x28 reason=no_join_predicate
+DisconnectedPrune 083h depth=4 prefix=0x7 self=0x20 neighbors=0x90 reason=no_join_predicate
+New    083l cost=217,198,215 order=0
+Update 083m cost=199,152,197 order=0  was 083l cost=217,198,215 order=0
+DisconnectedPrune 083n depth=4 prefix=0x7 self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   08b2 cost=393,283,391 order=0   vs 083b cost=206,151,204 order=0
+Update 08b3 cost=205,151,203 order=0  was 083b cost=206,151,204 order=0
+New    08bd cost=329,323,327 order=0
+Update 08be cost=206,151,204 order=0  was 08bd cost=329,323,327 order=0
+DisconnectedPrune 08bh depth=4 prefix=0xd self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune 08bl depth=4 prefix=0xd self=0x40 neighbors=0x2 reason=no_join_predicate
+DisconnectedPrune 08bn depth=4 prefix=0xd self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   a930 cost=282,271,280 order=0   vs 08b3 cost=205,151,203 order=0
+Skip   a931 cost=223,167,221 order=0   vs 08b3 cost=205,151,203 order=0
+New    a93d cost=346,340,344 order=0
+Update a93e cost=222,168,220 order=0  was a93d cost=346,340,344 order=0
+DisconnectedPrune a93h depth=4 prefix=0xe self=0x20 neighbors=0x90 reason=no_join_predicate
+New    a93l cost=234,214,232 order=0
+Update a93m cost=217,168,215 order=0  was a93l cost=234,214,232 order=0
+DisconnectedPrune a93n depth=4 prefix=0xe self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   l470 cost=338,327,336 order=0   vs 083m cost=199,152,197 order=0
+Skip   l471 cost=271,223,269 order=0   vs 083m cost=199,152,197 order=0
+Skip   l47a cost=391,369,389 order=0   vs a93m cost=217,168,215 order=0
+Skip   l47b cost=271,223,269 order=0   vs a93m cost=217,168,215 order=0
+DisconnectedPrune l47d depth=4 prefix=0x46 self=0x10 neighbors=0x28 reason=no_join_predicate
+DisconnectedPrune l47h depth=4 prefix=0x46 self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune l47n depth=4 prefix=0x46 self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   ae90 cost=282,271,280 order=0   vs 08be cost=206,151,204 order=0
+Skip   ae91 cost=219,167,217 order=0   vs 08be cost=206,151,204 order=0
+Skip   ae92 cost=410,300,408 order=0   vs a93e cost=222,168,220 order=0
+Update ae93 cost=216,168,214 order=0  was a93e cost=222,168,220 order=0
+New    ae9h cost=224,214,222 order=0
+Update ae9i cost=211,168,209 order=0  was ae9h cost=224,214,222 order=0
+DisconnectedPrune ae9l depth=4 prefix=0x1c self=0x40 neighbors=0x2 reason=no_join_predicate
+DisconnectedPrune ae9n depth=4 prefix=0x1c self=0x80 neighbors=0x20 reason=no_join_predicate
+DisconnectedPrune aei0 depth=4 prefix=0x38 self=0x1 neighbors=0x4 reason=no_join_predicate
+DisconnectedPrune aei2 depth=4 prefix=0x38 self=0x2 neighbors=0x44 reason=no_join_predicate
+Skip   aei6 cost=386,370,384 order=0   vs ae9i cost=211,168,209 order=0
+Update aei9 cost=207,168,205 order=0  was ae9i cost=211,168,209 order=0
+DisconnectedPrune aeil depth=4 prefix=0x38 self=0x40 neighbors=0x2 reason=no_join_predicate
+New    aein cost=198,148,196 order=0
+Update aeio cost=194,144,192 order=0  was aein cost=198,148,196 order=0
+DisconnectedPrune njf0 depth=4 prefix=0xb0 self=0x1 neighbors=0x4 reason=no_join_predicate
+DisconnectedPrune njf2 depth=4 prefix=0xb0 self=0x2 neighbors=0x44 reason=no_join_predicate
+DisconnectedPrune njf6 depth=4 prefix=0xb0 self=0x4 neighbors=0xb reason=no_join_predicate
+Skip   njfa cost=318,296,316 order=0   vs aeio cost=194,144,192 order=0
+Skip   njfc cost=217,190,215 order=0   vs aeio cost=194,144,192 order=0
+DisconnectedPrune njfl depth=4 prefix=0xb0 self=0x40 neighbors=0x2 reason=no_join_predicate
+PrefixCounts depth=4 considered=175 prereq=73 used=52 automatic=0 disconnected=20 costed=30 retained=7
+---- after round 3 ----
+ aeio cost=194 nrow=144 order=0
+ 083m cost=199 nrow=152 order=0
+ 08b3 cost=205 nrow=151 order=0
+ 08be cost=206 nrow=151 order=0
+ aei9 cost=207 nrow=168 order=0
+ ae93 cost=216 nrow=168 order=0
+ a93m cost=217 nrow=168 order=0
+New    08b3d cost=329,323,327 order=0
+Update 08b3e cost=209,151,207 order=0  was 08b3d cost=329,323,327 order=0
+DisconnectedPrune 08b3h depth=5 prefix=0xf self=0x20 neighbors=0x90 reason=no_join_predicate
+New    08b3l cost=219,197,217 order=0
+Update 08b3m cost=206,151,204 order=0  was 08b3l cost=219,197,217 order=0
+DisconnectedPrune 08b3n depth=5 prefix=0xf self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   083ma cost=319,297,317 order=0   vs 08b3m cost=206,151,204 order=0
+Skip   083mb cost=207,151,205 order=0   vs 08b3m cost=206,151,204 order=0
+DisconnectedPrune 083md depth=5 prefix=0x47 self=0x10 neighbors=0x28 reason=no_join_predicate
+DisconnectedPrune 083mh depth=5 prefix=0x47 self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune 083mn depth=5 prefix=0x47 self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   08be2 cost=393,283,391 order=0   vs 08b3e cost=209,151,207 order=0
+Skip   08be3 cost=209,151,207 order=0   vs 08b3e cost=209,151,207 order=0
+New    08beh cost=214,197,212 order=0
+Update 08bei cost=207,151,205 order=0  was 08beh cost=214,197,212 order=0
+DisconnectedPrune 08bel depth=5 prefix=0x1d self=0x40 neighbors=0x2 reason=no_join_predicate
+DisconnectedPrune 08ben depth=5 prefix=0x1d self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   ae930 cost=282,271,280 order=0   vs 08b3e cost=209,151,207 order=0
+Skip   ae931 cost=223,167,221 order=0   vs 08b3e cost=209,151,207 order=0
+New    ae93h cost=227,214,225 order=0
+Update ae93i cost=218,168,216 order=0  was ae93h cost=227,214,225 order=0
+New    ae93l cost=234,214,232 order=0
+Update ae93m cost=218,168,216 order=0  was ae93l cost=234,214,232 order=0
+DisconnectedPrune ae93n depth=5 prefix=0x1e self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   a93m0 cost=282,271,280 order=0   vs 08b3m cost=206,151,204 order=0
+Skip   a93m1 cost=224,167,222 order=0   vs 08b3m cost=206,151,204 order=0
+Skip   a93md cost=346,340,344 order=0   vs ae93m cost=218,168,216 order=0
+Skip   a93me cost=223,168,221 order=0   vs ae93m cost=218,168,216 order=0
+DisconnectedPrune a93mh depth=5 prefix=0x4e self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune a93mn depth=5 prefix=0x4e self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   aei90 cost=282,271,280 order=0   vs 08bei cost=207,151,205 order=0
+Skip   aei91 cost=219,167,217 order=0   vs 08bei cost=207,151,205 order=0
+Skip   aei92 cost=410,300,408 order=0   vs ae93i cost=218,168,216 order=0
+Update aei93 cost=217,168,215 order=0  was ae93i cost=218,168,216 order=0
+DisconnectedPrune aei9l depth=5 prefix=0x3c self=0x40 neighbors=0x2 reason=no_join_predicate
+New    aei9n cost=216,171,214 order=0
+Update aei9o cost=210,167,208 order=0  was aei9n cost=216,171,214 order=0
+DisconnectedPrune aeio0 depth=5 prefix=0xb8 self=0x1 neighbors=0x4 reason=no_join_predicate
+DisconnectedPrune aeio2 depth=5 prefix=0xb8 self=0x2 neighbors=0x44 reason=no_join_predicate
+Skip   aeio6 cost=385,369,383 order=0   vs aei9o cost=210,167,208 order=0
+Update aeio9 cost=207,167,205 order=0  was aei9o cost=210,167,208 order=0
+DisconnectedPrune aeiol depth=5 prefix=0xb8 self=0x40 neighbors=0x2 reason=no_join_predicate
+PrefixCounts depth=5 considered=175 prereq=58 used=75 automatic=0 disconnected=14 costed=28 retained=6
+---- after round 4 ----
+ 08b3m cost=206 nrow=151 order=0
+ 08bei cost=207 nrow=151 order=0
+ aeio9 cost=207 nrow=167 order=0
+ 08b3e cost=209 nrow=151 order=0
+ aei93 cost=217 nrow=168 order=0
+ ae93m cost=218 nrow=168 order=0
+New    08b3eh cost=215,197,213 order=0
+Update 08b3ei cost=209,151,207 order=0  was 08b3eh cost=215,197,213 order=0
+New    08b3el cost=220,197,218 order=0
+Update 08b3em cost=209,151,207 order=0  was 08b3el cost=220,197,218 order=0
+DisconnectedPrune 08b3en depth=6 prefix=0x1f self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   08b3md cost=329,323,327 order=0   vs 08b3em cost=209,151,207 order=0
+Skip   08b3me cost=210,151,208 order=0   vs 08b3em cost=209,151,207 order=0
+DisconnectedPrune 08b3mh depth=6 prefix=0x4f self=0x20 neighbors=0x90 reason=no_join_predicate
+DisconnectedPrune 08b3mn depth=6 prefix=0x4f self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   08bei2 cost=393,283,391 order=0   vs 08b3ei cost=209,151,207 order=0
+Skip   08bei3 cost=210,151,208 order=0   vs 08b3ei cost=209,151,207 order=0
+DisconnectedPrune 08beil depth=6 prefix=0x3d self=0x40 neighbors=0x2 reason=no_join_predicate
+New    08bein cost=209,154,207 order=0
+Update 08beio cost=207,150,205 order=0  was 08bein cost=209,154,207 order=0
+Skip   aei930 cost=282,271,280 order=0   vs 08b3ei cost=209,151,207 order=0
+Skip   aei931 cost=224,167,222 order=0   vs 08b3ei cost=209,151,207 order=0
+New    aei93l cost=234,214,232 order=0
+Update aei93m cost=219,168,217 order=0  was aei93l cost=234,214,232 order=0
+New    aei93n cost=222,171,220 order=0
+Update aei93o cost=218,167,216 order=0  was aei93n cost=222,171,220 order=0
+Skip   ae93m0 cost=282,271,280 order=0   vs 08b3em cost=209,151,207 order=0
+Skip   ae93m1 cost=224,167,222 order=0   vs 08b3em cost=209,151,207 order=0
+Skip   ae93mh cost=228,214,226 order=0   vs aei93m cost=219,168,217 order=0
+Skip   ae93mi cost=219,168,217 order=0   vs aei93m cost=219,168,217 order=0
+DisconnectedPrune ae93mn depth=6 prefix=0x5e self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   aeio90 cost=281,270,279 order=0   vs 08beio cost=207,150,205 order=0
+Skip   aeio91 cost=218,166,216 order=0   vs 08beio cost=207,150,205 order=0
+Skip   aeio92 cost=409,299,407 order=0   vs aei93o cost=218,167,216 order=0
+Update aeio93 cost=216,167,214 order=0  was aei93o cost=218,167,216 order=0
+DisconnectedPrune aeio9l depth=6 prefix=0xbc self=0x40 neighbors=0x2 reason=no_join_predicate
+PrefixCounts depth=6 considered=150 prereq=36 used=84 automatic=0 disconnected=6 costed=24 retained=5
+---- after round 5 ----
+ 08beio cost=207 nrow=150 order=0
+ 08b3ei cost=209 nrow=151 order=0
+ 08b3em cost=209 nrow=151 order=0
+ aeio93 cost=216 nrow=167 order=0
+ aei93m cost=219 nrow=168 order=0
+New    08b3eil cost=220,197,218 order=0
+Update 08b3eim cost=209,151,207 order=0  was 08b3eil cost=220,197,218 order=0
+New    08b3ein cost=211,154,209 order=0
+Update 08b3eio cost=208,150,206 order=0  was 08b3ein cost=211,154,209 order=0
+Skip   08b3emh cost=215,197,213 order=0   vs 08b3eim cost=209,151,207 order=0
+Skip   08b3emi cost=209,151,207 order=0   vs 08b3eim cost=209,151,207 order=0
+DisconnectedPrune 08b3emn depth=7 prefix=0x5f self=0x80 neighbors=0x20 reason=no_join_predicate
+Skip   08beio2 cost=392,282,390 order=0   vs 08b3eio cost=208,150,206 order=0
+Skip   08beio3 cost=209,150,207 order=0   vs 08b3eio cost=208,150,206 order=0
+DisconnectedPrune 08beiol depth=7 prefix=0xbd self=0x40 neighbors=0x2 reason=no_join_predicate
+Skip   aei93m0 cost=282,271,280 order=0   vs 08b3eim cost=209,151,207 order=0
+Skip   aei93m1 cost=225,167,223 order=0   vs 08b3eim cost=209,151,207 order=0
+New    aei93mn cost=223,171,221 order=0
+Update aei93mo cost=219,167,217 order=0  was aei93mn cost=223,171,221 order=0
+Skip   aeio930 cost=281,270,279 order=0   vs 08b3eio cost=208,150,206 order=0
+Skip   aeio931 cost=223,166,221 order=0   vs 08b3eio cost=208,150,206 order=0
+Skip   aeio93l cost=233,213,231 order=0   vs aei93mo cost=219,167,217 order=0
+Update aeio93m cost=218,167,216 order=0  was aei93mo cost=219,167,217 order=0
+PrefixCounts depth=7 considered=125 prereq=19 used=88 automatic=0 disconnected=2 costed=16 retained=3
+---- after round 6 ----
+ 08b3eio cost=208 nrow=150 order=0
+ 08b3eim cost=209 nrow=151 order=0
+ aeio93m cost=218 nrow=167 order=0
+New    08b3eimn cost=211,154,209 order=0
+Update 08b3eimo cost=208,150,206 order=0  was 08b3eimn cost=211,154,209 order=0
+Skip   08b3eiol cost=219,196,217 order=0   vs 08b3eimo cost=208,150,206 order=0
+Skip   08b3eiom cost=208,150,206 order=0   vs 08b3eimo cost=208,150,206 order=0
+Skip   aeio93m0 cost=281,270,279 order=0   vs 08b3eimo cost=208,150,206 order=0
+Skip   aeio93m1 cost=224,166,222 order=0   vs 08b3eimo cost=208,150,206 order=0
+PrefixCounts depth=8 considered=75 prereq=5 used=64 automatic=0 disconnected=0 costed=6 retained=1
+---- after round 7 ----
+ 08b3eimo cost=208 nrow=150 order=0
+Loops disabled by interstage heuristic:
+6 2.004.000     lineitem                     f 000100 N 0 cost 0,241,225
+2 1.002.000     supplier.idx_supplier_nationkey  0 f 000240 N 0 cost 0,242,132 delta=104
+d 4.010.000     customer.idx_customer_nationkey  0 f 000240 N 0 cost 0,178,172
+h 5.020.000           n1.idx_nation_regionkey  0 f 000240 N 0 cost 0,52,46
+l 6.040.000           n2                     f 000100 N 0 cost 0,62,46
+n 7.080.000       region                     f 800100 N 0 cost 0,39,3
+---- begin solver.  (nRowEst=151, nQueryLoop=0)
+PrefixSearch mode=connected capacity=18
+---- sort cost=200 (1/1) increases cost 114 to 203
+New    0 cost=203,103,114 order=0
+---- sort cost=200 (1/1) increases cost 167 to 204
+New    a cost=204,145,167 order=0
+PrefixCounts depth=1 considered=25 prereq=23 used=0 automatic=0 disconnected=0 costed=2 retained=2
+---- after round 0 ----
+ 0 cost=203 nrow=103 order=0
+ a cost=204 nrow=145 order=0
+---- sort cost=200 (1/1) increases cost 177 to 206
+New    08 cost=206,152,177 order=0
+DisconnectedPrune 0a depth=2 prefix=0x1 self=0x8 neighbors=0x14 reason=no_join_predicate
+DisconnectedPrune a0 depth=2 prefix=0x8 self=0x1 neighbors=0x4 reason=no_join_predicate
+---- sort cost=200 (1/1) increases cost 202 to 214
+New    a9 cost=214,168,202 order=0
+---- sort cost=200 (1/1) increases cost 191 to 209
+New    ae cost=209,145,191 order=0
+PrefixCounts depth=2 considered=50 prereq=43 used=2 automatic=0 disconnected=2 costed=3 retained=3
+---- after round 1 ----
+ 08 cost=206 nrow=152 order=0
+ ae cost=209 nrow=145 order=0
+ a9 cost=214 nrow=168 order=0
+---- sort cost=200 (1/1) increases cost 196 to 211
+New    083 cost=211,152,196 order=0
+---- sort cost=200 (1/1) increases cost 319 to 322
+New    08a cost=322,297,319 order=0
+---- sort cost=200 (1/1) increases cost 200 to 213
+Update 08b cost=213,151,200 order=0  was 08a cost=322,297,319 order=0
+---- sort cost=200 (1/1) increases cost 282 to 285
+Skip   a90 cost=285,271,282 order=0   vs 08b cost=213,151,200 order=0
+---- sort cost=200 (1/1) increases cost 218 to 225
+Skip   a91 cost=225,167,218 order=0   vs 08b cost=213,151,200 order=0
+---- sort cost=200 (1/1) increases cost 215 to 222
+New    a93 cost=222,168,215 order=0
+---- sort cost=200 (1/1) increases cost 217 to 224
+New    a9e cost=224,168,217 order=0
+DisconnectedPrune ae0 depth=3 prefix=0x18 self=0x1 neighbors=0x4 reason=no_join_predicate
+---- sort cost=200 (1/1) increases cost 207 to 217
+Update ae9 cost=217,168,207 order=0  was a9e cost=224,168,217 order=0
+---- sort cost=200 (1/1) increases cost 195 to 211
+New    aei cost=211,145,195 order=0
+PrefixCounts depth=3 considered=75 prereq=56 used=9 automatic=0 disconnected=1 costed=9 retained=5
+---- after round 2 ----
+ 083 cost=211 nrow=152 order=0
+ aei cost=211 nrow=145 order=0
+ 08b cost=213 nrow=151 order=0
+ ae9 cost=217 nrow=168 order=0
+ a93 cost=222 nrow=168 order=0
+---- sort cost=200 (1/1) increases cost 319 to 322
+New    083a cost=322,297,319 order=0
+---- sort cost=200 (1/1) increases cost 207 to 217
+Update 083b cost=217,151,207 order=0  was 083a cost=322,297,319 order=0
+---- sort cost=200 (1/1) increases cost 200 to 213
+New    083m cost=213,152,200 order=0
+---- sort cost=200 (1/1) increases cost 206 to 216
+Update 08b3 cost=216,151,206 order=0  was 083b cost=217,151,207 order=0
+---- sort cost=200 (1/1) increases cost 207 to 217
+New    08be cost=217,151,207 order=0
+---- sort cost=200 (1/1) increases cost 282 to 285
+Skip   a930 cost=285,271,282 order=0   vs 08b3 cost=216,151,206 order=0
+---- sort cost=200 (1/1) increases cost 224 to 230
+Skip   a931 cost=230,167,224 order=0   vs 08b3 cost=216,151,206 order=0
+---- sort cost=200 (1/1) increases cost 223 to 229
+New    a93e cost=229,168,223 order=0
+---- sort cost=200 (1/1) increases cost 219 to 225
+New    a93m cost=225,168,219 order=0
+---- sort cost=200 (1/1) increases cost 282 to 285
+Skip   ae90 cost=285,271,282 order=0   vs 08be cost=217,151,207 order=0
+---- sort cost=200 (1/1) increases cost 220 to 226
+Skip   ae91 cost=226,167,220 order=0   vs 08be cost=217,151,207 order=0
+---- sort cost=200 (1/1) increases cost 218 to 225
+Update ae93 cost=225,168,218 order=0  was a93e cost=229,168,223 order=0
+---- sort cost=200 (1/1) increases cost 213 to 221
+New    ae9i cost=221,168,213 order=0
+DisconnectedPrune aei0 depth=4 prefix=0x38 self=0x1 neighbors=0x4 reason=no_join_predicate
+---- sort cost=200 (1/1) increases cost 208 to 218
+Update aei9 cost=218,168,208 order=0  was ae9i cost=221,168,213 order=0
+---- sort cost=200 (1/1) increases cost 197 to 212
+New    aeio cost=212,144,197 order=0
+PrefixCounts depth=4 considered=125 prereq=82 used=27 automatic=0 disconnected=1 costed=15 retained=7
+---- after round 3 ----
+ aeio cost=212 nrow=144 order=0
+ 083m cost=213 nrow=152 order=0
+ 08b3 cost=216 nrow=151 order=0
+ 08be cost=217 nrow=151 order=0
+ aei9 cost=218 nrow=168 order=0
+ ae93 cost=225 nrow=168 order=0
+ a93m cost=225 nrow=168 order=0
+---- sort cost=200 (1/1) increases cost 211 to 220
+New    08b3e cost=220,151,211 order=0
+---- sort cost=200 (1/1) increases cost 208 to 218
+New    08b3m cost=218,151,208 order=0
+---- sort cost=200 (1/1) increases cost 319 to 322
+Skip   083ma cost=322,297,319 order=0   vs 08b3m cost=218,151,208 order=0
+---- sort cost=200 (1/1) increases cost 209 to 218
+Skip   083mb cost=218,151,209 order=0   vs 08b3m cost=218,151,208 order=0
+---- sort cost=200 (1/1) increases cost 211 to 220
+Skip   08be3 cost=220,151,211 order=0   vs 08b3e cost=220,151,211 order=0
+---- sort cost=200 (1/1) increases cost 209 to 218
+New    08bei cost=218,151,209 order=0
+---- sort cost=200 (1/1) increases cost 282 to 285
+Skip   ae930 cost=285,271,282 order=0   vs 08b3e cost=220,151,211 order=0
+---- sort cost=200 (1/1) increases cost 225 to 230
+Skip   ae931 cost=230,167,225 order=0   vs 08b3e cost=220,151,211 order=0
+---- sort cost=200 (1/1) increases cost 221 to 227
+New    ae93i cost=227,168,221 order=0
+---- sort cost=200 (1/1) increases cost 221 to 227
+New    ae93m cost=227,168,221 order=0
+---- sort cost=200 (1/1) increases cost 282 to 285
+Skip   a93m0 cost=285,271,282 order=0   vs 08b3m cost=218,151,208 order=0
+---- sort cost=200 (1/1) increases cost 226 to 231
+Skip   a93m1 cost=231,167,226 order=0   vs 08b3m cost=218,151,208 order=0
+---- sort cost=200 (1/1) increases cost 226 to 231
+Skip   a93me cost=231,168,226 order=0   vs ae93m cost=227,168,221 order=0
+---- sort cost=200 (1/1) increases cost 282 to 285
+Skip   aei90 cost=285,271,282 order=0   vs 08bei cost=218,151,209 order=0
+---- sort cost=200 (1/1) increases cost 220 to 226
+Skip   aei91 cost=226,167,220 order=0   vs 08bei cost=218,151,209 order=0
+---- sort cost=200 (1/1) increases cost 218 to 225
+Update aei93 cost=225,168,218 order=0  was ae93i cost=227,168,221 order=0
+---- sort cost=200 (1/1) increases cost 212 to 220
+New    aei9o cost=220,167,212 order=0
+DisconnectedPrune aeio0 depth=5 prefix=0xb8 self=0x1 neighbors=0x4 reason=no_join_predicate
+---- sort cost=200 (1/1) increases cost 209 to 218
+Update aeio9 cost=218,167,209 order=0  was aei9o cost=220,167,212 order=0
+PrefixCounts depth=5 considered=175 prereq=100 used=56 automatic=0 disconnected=1 costed=18 retained=6
+---- after round 4 ----
+ 08b3m cost=218 nrow=151 order=0
+ 08bei cost=218 nrow=151 order=0
+ aeio9 cost=218 nrow=167 order=0
+ 08b3e cost=220 nrow=151 order=0
+ aei93 cost=225 nrow=168 order=0
+ ae93m cost=227 nrow=168 order=0
+---- sort cost=200 (1/1) increases cost 213 to 221
+New    08b3ei cost=221,151,213 order=0
+---- sort cost=200 (1/1) increases cost 213 to 221
+New    08b3em cost=221,151,213 order=0
+---- sort cost=200 (1/1) increases cost 213 to 221
+Skip   08b3me cost=221,151,213 order=0   vs 08b3em cost=221,151,213 order=0
+---- sort cost=200 (1/1) increases cost 213 to 221
+Skip   08bei3 cost=221,151,213 order=0   vs 08b3ei cost=221,151,213 order=0
+---- sort cost=200 (1/1) increases cost 210 to 219
+New    08beio cost=219,150,210 order=0
+---- sort cost=200 (1/1) increases cost 282 to 285
+Skip   aei930 cost=285,271,282 order=0   vs 08b3ei cost=221,151,213 order=0
+---- sort cost=200 (1/1) increases cost 225 to 230
+Skip   aei931 cost=230,167,225 order=0   vs 08b3ei cost=221,151,213 order=0
+---- sort cost=200 (1/1) increases cost 221 to 227
+New    aei93m cost=227,168,221 order=0
+---- sort cost=200 (1/1) increases cost 220 to 226
+New    aei93o cost=226,167,220 order=0
+---- sort cost=200 (1/1) increases cost 282 to 285
+Skip   ae93m0 cost=285,271,282 order=0   vs 08b3em cost=221,151,213 order=0
+---- sort cost=200 (1/1) increases cost 227 to 232
+Skip   ae93m1 cost=232,167,227 order=0   vs 08b3em cost=221,151,213 order=0
+---- sort cost=200 (1/1) increases cost 224 to 230
+Skip   ae93mi cost=230,168,224 order=0   vs aei93m cost=227,168,221 order=0
+---- sort cost=200 (1/1) increases cost 281 to 284
+Skip   aeio90 cost=284,270,281 order=0   vs 08beio cost=219,150,210 order=0
+---- sort cost=200 (1/1) increases cost 220 to 226
+Skip   aeio91 cost=226,166,220 order=0   vs 08beio cost=219,150,210 order=0
+---- sort cost=200 (1/1) increases cost 218 to 225
+Update aeio93 cost=225,167,218 order=0  was aei93o cost=226,167,220 order=0
+PrefixCounts depth=6 considered=150 prereq=72 used=63 automatic=0 disconnected=0 costed=15 retained=5
+---- after round 5 ----
+ 08beio cost=219 nrow=150 order=0
+ 08b3ei cost=221 nrow=151 order=0
+ 08b3em cost=221 nrow=151 order=0
+ aeio93 cost=225 nrow=167 order=0
+ aei93m cost=227 nrow=168 order=0
+---- sort cost=200 (1/1) increases cost 214 to 222
+New    08b3eim cost=222,151,214 order=0
+---- sort cost=200 (1/1) increases cost 214 to 222
+New    08b3eio cost=222,150,214 order=0
+---- sort cost=200 (1/1) increases cost 214 to 222
+Skip   08b3emi cost=222,151,214 order=0   vs 08b3eim cost=222,151,214 order=0
+---- sort cost=200 (1/1) increases cost 213 to 221
+Update 08beio3 cost=221,150,213 order=0  was 08b3eio cost=222,150,214 order=0
+---- sort cost=200 (1/1) increases cost 282 to 285
+Skip   aei93m0 cost=285,271,282 order=0   vs 08b3eim cost=222,151,214 order=0
+---- sort cost=200 (1/1) increases cost 227 to 232
+Skip   aei93m1 cost=232,167,227 order=0   vs 08b3eim cost=222,151,214 order=0
+---- sort cost=200 (1/1) increases cost 223 to 229
+New    aei93mo cost=229,167,223 order=0
+---- sort cost=200 (1/1) increases cost 281 to 284
+Skip   aeio930 cost=284,270,281 order=0   vs 08beio3 cost=221,150,213 order=0
+---- sort cost=200 (1/1) increases cost 225 to 230
+Skip   aeio931 cost=230,166,225 order=0   vs 08beio3 cost=221,150,213 order=0
+---- sort cost=200 (1/1) increases cost 221 to 227
+Update aeio93m cost=227,167,221 order=0  was aei93mo cost=229,167,223 order=0
+PrefixCounts depth=7 considered=125 prereq=49 used=66 automatic=0 disconnected=0 costed=10 retained=3
+---- after round 6 ----
+ 08beio3 cost=221 nrow=150 order=0
+ 08b3eim cost=222 nrow=151 order=0
+ aeio93m cost=227 nrow=167 order=0
+---- sort cost=200 (1/1) increases cost 215 to 222
+New    08b3eimo cost=222,150,215 order=0
+---- sort cost=200 (1/1) increases cost 214 to 222
+Update 08beio3m cost=222,150,214 order=0  was 08b3eimo cost=222,150,215 order=0
+---- sort cost=200 (1/1) increases cost 281 to 284
+Skip   aeio93m0 cost=284,270,281 order=0   vs 08beio3m cost=222,150,214 order=0
+---- sort cost=200 (1/1) increases cost 227 to 232
+Skip   aeio93m1 cost=232,166,227 order=0   vs 08beio3m cost=222,150,214 order=0
+PrefixCounts depth=8 considered=75 prereq=23 used=48 automatic=0 disconnected=0 costed=4 retained=1
+---- after round 7 ----
+ 08beio3m cost=222 nrow=150 order=0
+---- Solution cost=222, nRow=150
+0 0.001.000         part.idx_part_type     1 f 810241 N 1 cost 0,114,103
+8 2.004.001     lineitem.idx_lineitem_partkey  1 f 010201 N 1 cost 0,74,49
+b 3.008.004       orders                     f 801101 N 1 cost 0,45,-1
+e 4.010.008     customer                     f 001101 N 1 cost 0,43,0
+i 5.020.010           n1                     f 001101 N 1 cost 0,29,0
+o 7.080.020       region                     f 801101 N 1 cost 0,24,-1
+3 1.002.004     supplier                     f 001101 N 1 cost 0,40,0
+m 6.040.002           n2                     f 001101 N 1 cost 0,29,0
+-> use Bloom-filter on loop o because there are ~3.3e+04 lookups into region which has only ~5.0e+00 rows
+*** Optimizer Finished ***
+QUERY PLAN
+|--SEARCH part USING COVERING INDEX idx_part_type (p_type=?)
+|--SEARCH lineitem USING INDEX idx_lineitem_partkey (l_partkey=?)
+|--SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)
+|--SEARCH customer USING INTEGER PRIMARY KEY (rowid=?)
+|--SEARCH n1 USING INTEGER PRIMARY KEY (rowid=?)
+|--BLOOM FILTER ON region (r_regionkey=?)
+|--SEARCH region USING INTEGER PRIMARY KEY (rowid=?)
+|--SEARCH supplier USING INTEGER PRIMARY KEY (rowid=?)
+|--SEARCH n2 USING INTEGER PRIMARY KEY (rowid=?)
+`--USE TEMP B-TREE FOR GROUP BY
