@@ -50,7 +50,9 @@ const { pathToFileURL } = require('node:url');
     assert.equal(await branch('20').getAttribute('data-kind'),'Skip');
     await branch('03').click();
     assert.match(await page.locator('#branch-inspector').innerText(),/needs c earlier.*Inferred from wherePathSolver/s);
+    await page.getByRole('button',{name:'Access codes',exact:true}).click();
     assert.match(await page.locator('#access-example').innerText(),/0 = Scan region \(r\).*2 = Scan nation \(n\)/);
+    await page.locator('#access-dialog').getByRole('button',{name:'Close'}).click();
     await page.check('#include-used');
     assert.equal(await branch('00').getAttribute('data-kind'),'Ineligible');
     await page.uncheck('#include-used');
@@ -89,7 +91,7 @@ const { pathToFileURL } = require('node:url');
       await page.selectOption('#run',String(i));
       assert.equal(await page.locator('#stat-limit').innerText(),String(block.path_limit));
       assert.equal(await page.locator('#join-graph rect').count(),block.table_count);
-      assert.deepEqual((await page.locator('#join-graph text').allTextContents()).sort(),run.graph.nodes.map(n=>n.id).sort());
+      assert.deepEqual((await page.locator('#join-graph [data-alias-label]').allTextContents()).sort(),run.graph.nodes.map(n=>n.id).sort());
       for(let p=0;p<block.passes.length;p++){
         await page.selectOption('#pass',String(p));
         for(let r=0;r<block.passes[p].rounds.length;r++){
@@ -106,6 +108,7 @@ const { pathToFileURL } = require('node:url');
       }
     }
     await page.selectOption('#run','1');
+    await page.selectOption('#search-view','decisions');
     await page.selectOption('#event-filter','Update');
     assert.equal(await page.locator('#events tr').count(),2);
     await page.locator('#events tr').first().click();
@@ -163,6 +166,8 @@ const { pathToFileURL } = require('node:url');
     assert.match(await page.locator('#branch-inspector .raw').innerText(),/DisconnectedPrune 05 depth=2 prefix=0x1/);
     assert.match(await page.locator('#prefix-round').innerText(),/2 connectivity prunes · 8 cost evaluations · 2 retained/);
     await page.locator('#expansion-view').screenshot({path:path.join(figureDir,'viewer_prefix_prune.png')});
+    assert.equal(await page.locator('#join-graph [data-alias="c"]').getAttribute('data-kind'),'DisconnectedPrune');
+    await page.selectOption('#search-view','decisions');
     await page.selectOption('#event-filter','DisconnectedPrune');
     assert.equal(await page.locator('#events tr').count(),2);
     await page.getByRole('row',{name:'Inspect Connectivity prune path 05'}).click();
@@ -171,23 +176,70 @@ const { pathToFileURL } = require('node:url');
     await page.selectOption('#search-view','retained');
     assert.equal(await page.locator('#search-graph g[aria-label^="Inspect retained path 05"]').count(),0);
     assert.match(await page.locator('#final-order').innerText(),/r → n → c · cost 157 LogEst/);
-    await page.locator('#prefix-totals summary').click();
+    await page.click('#open-totals');
     assert.match(await page.locator('#prefix-metrics').innerText(),/Cost evaluations\s+20\s+15/);
     assert.match(await page.locator('#prefix-metrics').innerText(),/Preparation.*µs/s);
+    await page.locator('#prefix-totals').getByRole('button',{name:'Close'}).click();
     await page.selectOption('#run',{label:'TPC-H Q8 · default · modified'});
     await page.selectOption('#pass','1');
     assert.equal(await page.locator('#stat-limit').innerText(),'18');
     assert.equal(await page.locator('#join-graph rect').count(),8);
-    assert.match(await page.locator('#prefix-metrics').innerText(),/Cost evaluations\s+823\s+244/);
+    assert.match(await page.locator('#quick-comparison').innerText(),/Costed extensions\s+823 → 244/);
     assert.match(await page.locator('#final-order').innerText(),/n1 → region → supplier → n2/);
     await page.selectOption('#run',{label:'Fact table · selective dimensions · modified'});
+    await page.click('#open-totals');
     assert.match(await page.locator('#prefix-metrics').innerText(),/Final estimated cost \(LogEst\)\s+60\s+140/);
+    await page.keyboard.press('Escape');
     await page.setViewportSize({width:390,height:844});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 
     await page.goto(pathToFileURL(path.join(root,'viewer/index.html')).href+'#run=join3-modified&depth=2');
     assert.equal(await page.locator('#viewer-main').isVisible(),true);
     assert.equal(await branch('05').getAttribute('data-kind'),'DisconnectedPrune');
+
+    await page.setViewportSize({width:1366,height:650});
+    await page.selectOption('#search-view','expansion');
+    await page.evaluate(()=>window.scrollTo(0,0));
+    const corePanels = [
+      '.toolbar','.stats','.graph-panel','.plan-panel','#prefix-comparison','.search-panel',
+      '#inspector-panel','#branch-inspector .raw',
+    ];
+    for(const selector of corePanels){
+      const box=await page.locator(selector).boundingBox();
+      assert.ok(box&&box.x>=0&&box.y>=0&&box.x+box.width<=1367&&box.y+box.height<=651,selector+' fits the laptop viewport');
+    }
+    const fitsViewport = () => page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth
+      && document.documentElement.scrollHeight<=innerHeight+1);
+    assert.equal(await fitsViewport(),true);
+    await page.screenshot({path:path.join(figureDir,'trace_laptop_region.png')});
+    await page.locator('#retained-shortcuts').getByRole('button',{name:/Inspect retained path 04,/}).click();
+    assert.equal(await page.locator('#search-view').inputValue(),'retained');
+    assert.match(await page.locator('#detail').innerText(),/Access-method path 04/);
+    await page.selectOption('#search-view','expansion');
+    await page.selectOption('#run',{label:'TPC-H Q8 · default · modified'});
+    for(let i=0;i<4;i++)await page.click('#next');
+    await page.selectOption('#prefix-filter','all');
+    assert.equal(await fitsViewport(),true);
+    const q8Comparison=await page.locator('#prefix-comparison').boundingBox();
+    assert.ok(q8Comparison.y+q8Comparison.height<=650);
+    assert.match(await page.locator('#branch-inspector summary').innerText(),/Access methods · 6 steps/);
+    const q8Line=await page.locator('#branch-inspector .raw').boundingBox();
+    assert.ok(q8Line.y+q8Line.height<=650);
+    assert.ok(await page.locator('#branch-graph').evaluate(el=>{
+      el.scrollTop=el.scrollHeight;
+      const canScroll=el.scrollTop>0;
+      el.scrollTop=0;
+      return canScroll;
+    }));
+    await page.screenshot({path:path.join(figureDir,'trace_laptop_q8.png')});
+    await page.setViewportSize({width:1280,height:640});
+    assert.equal(await fitsViewport(),true);
+    const compactLine=await page.locator('#branch-inspector .raw').boundingBox();
+    assert.ok(compactLine.y+compactLine.height<=640);
+    await page.getByRole('button',{name:'SQL & plan',exact:true}).click();
+    assert.match(await page.locator('#eqp').innerText(),/SEARCH lineitem/);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#plan-dialog').isVisible(),false);
 
     const demoPage=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
     demoPage.on('pageerror',e=>errors.push(e.message));

@@ -209,6 +209,8 @@ function setViewerMode(mode) {
 
 function openRecordedRun(index, depth, pass = 0) {
   setViewerMode("explorer");
+  $("event-filter").value = "all";
+  $("search-view").value = "expansion";
   state.run = index;
   state.pass = Math.max(0, Math.trunc(pass));
   state.round = Math.max(0, Math.trunc(depth) - 1);
@@ -309,8 +311,6 @@ $("show-presentation").addEventListener("click", () => setViewerMode("presentati
 $("show-explorer").addEventListener("click", () => setViewerMode("explorer"));
 $("presentation-evidence").addEventListener("click", () => {
   const {run, depth} = demoScenes[demoIndex];
-  $("event-filter").value = "all";
-  $("search-view").value = "expansion";
   openRecordedRun(bundle.runs.indexOf(run), depth);
   $("run").focus();
 });

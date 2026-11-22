@@ -19,7 +19,7 @@ The five chapters play for about a minute. For a live explanation, select
 comparison. Purple marks the prune, and amber marks the execution tradeoff.
 
 For a manual walkthrough, open [the region comparison](../viewer/index.html#run=join3-baseline&depth=2).
-Point to the edges `r — n — c` in **Logical join graph**. In **Expand this
+Point to the edges `r — n — c` in **Join graph**. In **Expand this
 round**, path `05` is selected automatically. Read the access steps
 from left to right. A scan of the customer's index can start without any
 nation row, so SQLite can retain the region–customer prefix. The original
@@ -64,8 +64,8 @@ GDB cannot trace a child, show the saved [debugger output](../experiments/connec
 
 ## 4:30–7:30 · Show Q8 and the counterexample
 
-1. Select **TPC-H Q8 · default · modified**. Expand **Compare totals,
-   final plans, and timings**. Point to 823 versus 244 cost evaluations,
+1. Select **TPC-H Q8 · default · modified**. Open **Details** in **Build
+   comparison**. Point to 823 versus 244 cost evaluations,
    117 prunes and capacity 18. Select the second solver pass to show that
    it also used capacity 18. The eight references include nation twice
    as distinct cursors `n1` and `n2`.

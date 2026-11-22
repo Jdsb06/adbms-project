@@ -14,6 +14,9 @@ SF1 and never changes the baseline database during evidence capture.
    Replay needs only a browser.
 2. In **Trace explorer**, open **3 tables · region chain** at **2 / 3 tables**
    in **Expand this round**.
+   The laptop layout keeps the graph and chosen plan beside the join search
+   and selected path. Use **Logged decisions**, **Access codes**, or
+   **SQL & plan** when you need to inspect more evidence.
    Follow each surviving starting path to its two next-table orders. Select
    `02`, `04` and `03` under `r → n` to compare a replacement, a retained
    index search and a lookup that needs customer first. Read the **Access code legend**

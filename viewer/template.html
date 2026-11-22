@@ -108,6 +108,7 @@
 }
 </style>
 <style>/*__PRESENTATION_STYLE__*/</style>
+<style>/*__EXPLORER_STYLE__*/</style>
 </head>
 <body>
 <header class="app-header" id="app-header"><div class="mast">
@@ -152,33 +153,47 @@
 <main id="viewer-main">
 <div id="error" role="alert"></div>
 <div class="toolbar">
- <div class="field"><label for="run">Query and experiment</label><select id="run"></select></div>
- <button type="button" id="open-prefix" hidden>Compare prefix pruning</button>
- <div class="field" id="prefix-config-field" hidden><label for="prefix-config">Optimizer configuration</label><select id="prefix-config"><option value="baseline">Original SQLite</option><option value="modified">Modified SQLite</option></select></div>
+ <div class="field"><label for="run">Query</label><select id="run"></select></div>
+ <div class="field" id="prefix-config-field" hidden><label for="prefix-config">Build</label><select id="prefix-config"><option value="baseline">Original SQLite</option><option value="modified">Modified SQLite</option></select></div>
  <div class="field"><label for="pass">Solver pass</label><select id="pass"></select></div>
- <div class="field"><label>Retained generation</label><div class="navigation"><button id="prev" aria-label="Previous round">←</button><span id="round-label" aria-live="polite"></span><button id="next" aria-label="Next round">→</button></div></div>
- <label class="file-label" for="file">Open evidence JSON<input type="file" id="file" accept=".json,application/json"></label>
+ <div class="field"><span class="caption" id="round-caption">Round</span><div class="navigation" role="group" aria-labelledby="round-caption"><button id="prev" aria-label="Previous round">←</button><span id="round-label" aria-live="polite"></span><button id="next" aria-label="Next round">→</button></div></div>
+ <label class="file-label" for="file">Open evidence<input type="file" id="file" accept=".json,application/json"></label>
 </div>
-<div class="stats"><div class="stat"><div class="caption">Table references</div><strong id="stat-tables"></strong><span>Aliases remain separate</span></div><div class="stat"><div class="caption">Retained path limit N</div><strong id="stat-limit"></strong><span>Source-derived; verify mxChoice in GDB</span></div><div class="stat"><div class="caption">Retained this round</div><strong id="stat-retained"></strong><span>Authoritative round-end snapshot</span></div><div class="stat"><div class="caption">Logged decisions this round</div><strong id="stat-events"></strong><span id="stat-kinds"></span></div></div>
-<div class="grid">
- <section class="panel prefix-panel" id="prefix-comparison" hidden>
-  <div class="panel-head"><h2>Connected-prefix comparison</h2><span class="badge" id="prefix-mode"></span></div>
-  <p class="note prefix-round" id="prefix-round"></p>
-  <details id="prefix-totals">
-   <summary>Compare totals, final plans, and timings</summary>
-   <p class="note">Counts sum the recorded solver generations. Timing cells show the median and interquartile interval from separate non-tracing builds.</p>
-   <div class="scroll"><table id="prefix-metrics" aria-label="Baseline and modified optimizer metrics"></table></div>
-  </details>
- </section>
+<div class="stats" aria-label="Current round">
+ <div class="stat"><strong id="stat-tables"></strong><span>tables</span></div>
+ <div class="stat"><strong id="stat-limit"></strong><span>path limit</span></div>
+ <div class="stat stat-retained"><strong id="stat-retained"></strong><span>retained</span></div>
+ <div class="stat" id="costed-stat" hidden><strong id="stat-costed"></strong><span>costed</span></div>
+ <div class="stat stat-decisions"><strong id="stat-events"></strong><span>logged</span><div id="stat-kinds" aria-label="Logged decisions by type"></div></div>
+</div>
+<div class="explorer-workspace">
+ <div class="explorer-overview">
+  <section class="panel graph-panel">
+   <div class="panel-head"><h2>Join graph</h2></div>
+   <svg id="join-graph" role="img" aria-label="Logical join graph with distinct aliases"></svg>
+   <p class="note" id="graph-note"></p>
+  </section>
+  <section class="panel plan-panel">
+   <div class="panel-head"><h2>Chosen plan</h2><button type="button" data-dialog="plan-dialog">SQL &amp; plan</button></div>
+   <div id="final-order" class="join-order"></div>
+   <p class="note" id="heuristic"></p>
+  </section>
+  <section class="panel prefix-panel" id="prefix-comparison" hidden>
+   <div class="panel-head"><h2>Build comparison</h2><button type="button" id="open-totals" data-dialog="prefix-totals">Details</button></div>
+   <p class="build-key"><span class="original-value">Original</span> → <span class="modified-value">Modified</span></p>
+   <dl id="quick-comparison"></dl>
+  </section>
+  <button type="button" id="open-prefix" hidden>Compare prefix pruning</button>
+ </div>
  <section class="panel search-panel">
   <div class="panel-head">
    <h2>Join search</h2>
    <div class="view-controls">
-    <label for="search-view">Graph view</label>
-    <select id="search-view"><option value="expansion">Expand this round</option><option value="retained">Retained partial paths</option></select>
+    <select id="search-view" aria-label="Search view"><option value="expansion">Expand this round</option><option value="retained">Retained partial paths</option><option value="decisions">Logged decisions</option></select>
+    <button type="button" data-dialog="access-dialog">Access codes</button>
    </div>
   </div>
-  <div id="expansion-view">
+  <div id="expansion-view" class="search-content">
    <aside class="lesson" id="lesson" aria-label="Three-table walkthrough">
     <div class="lesson-row">
      <div>
@@ -195,8 +210,8 @@
    </aside>
    <div class="expansion-controls">
     <label for="prefix-filter">Starting path</label><select id="prefix-filter"></select>
-    <label><input type="checkbox" id="include-used"> Include already used tables</label>
-    <button type="button" id="replay-toggle" aria-expanded="false" aria-controls="trace-replay">Replay decisions</button>
+    <label><input type="checkbox" id="include-used"> Include used tables</label>
+    <button type="button" id="replay-toggle" aria-expanded="false" aria-controls="trace-replay">Replay</button>
    </div>
    <div id="trace-replay" class="trace-replay" hidden>
     <div class="replay-row">
@@ -208,7 +223,6 @@
      <input type="range" id="replay-position" min="1" value="1" aria-label="Logged decision position">
      <span class="trace-counter" id="replay-counter" aria-live="polite"></span>
     </div>
-    <p class="note">Follows the logged decisions for the selected starting paths. Retained labels come from the end of the round.</p>
    </div>
    <p class="note" id="expansion-summary"></p>
    <div class="branch-legend" aria-label="Branch colors">
@@ -219,28 +233,51 @@
     <span class="decision" data-kind="Ineligible" title="Screened before costing">Ineligible · inferred</span>
     <span class="decision" data-kind="Unlogged" title="No matching logged decision or identified screen">Unlogged</span>
    </div>
-   <div id="branch-graph" class="branch-grid" aria-label="Join order and access method branches"></div>
-   <div id="branch-inspector" class="branch-inspector" aria-live="polite"></div>
+   <div id="branch-graph" class="branch-grid" tabindex="0" role="region" aria-label="Join order and access method branches"></div>
   </div>
-  <div id="retained-view" hidden>
+  <div id="retained-view" class="search-content" hidden>
    <div class="legend"><span><i></i>Current round</span><span><i class="gold"></i>Final choice</span><span><i class="gray"></i>Earlier round</span></div>
-   <p class="note">An edge connects a retained prefix to an extension that survived the next round.</p>
-   <div class="scroll search-scroll"><svg id="search-graph" role="img" aria-label="Layered retained partial paths"></svg></div>
+   <div class="scroll search-scroll" tabindex="0" role="region" aria-label="Retained paths by round"><svg id="search-graph" role="group" aria-label="Layered retained partial paths"></svg></div>
   </div>
-  <details class="access-key" open>
-   <summary>Access code legend</summary>
-   <p class="note" id="access-example"></p>
-   <div class="scroll"><table><thead><tr><th>Code</th><th>Access method</th><th>Required earlier tables</th></tr></thead><tbody id="access-key"></tbody></table></div>
-  </details>
+  <div id="decisions-view" class="search-content" hidden>
+   <select id="event-filter" class="small-select" aria-label="Filter candidate decisions"><option value="all">All logged decisions</option><option>New</option><option>Update</option><option>Skip</option><option id="filter-prunes" value="DisconnectedPrune" hidden>Connectivity prune</option></select>
+   <div class="scroll" tabindex="0" role="region" aria-label="Logged decisions table"><table><thead><tr><th>Event</th><th>Access path and aliases</th><th>Cost</th><th>Rows</th><th>Line</th></tr></thead><tbody id="events"></tbody></table></div>
+  </div>
  </section>
- <section class="panel graph-panel"><div class="panel-head"><h2>Logical join graph</h2><span class="badge">SQL predicates</span></div><div class="graph-wrap"><svg id="join-graph" role="img" aria-label="Logical join graph with distinct aliases"></svg></div><p class="note" id="graph-note"></p></section>
- <section class="panel plan-panel"><div class="panel-head"><h2>Chosen execution order</h2><div class="badges"><span id="version" class="badge"></span><span id="heuristic" class="badge green"></span></div></div><div id="final-order" class="join-order"></div><p class="note">Outer loop → inner loop. Bloom filters and sorting are annotations, not extra joined tables.</p><pre id="eqp"></pre><div class="comparison" id="comparison"></div></section>
- <section class="panel events-panel"><div class="panel-head"><h2>Candidate decisions</h2><select id="event-filter" class="small-select" aria-label="Filter candidate decisions"><option value="all">All logged decisions</option><option>New</option><option>Update</option><option>Skip</option><option id="filter-prunes" value="DisconnectedPrune" hidden>Connectivity prune</option></select></div><p class="note">New may replace an unnamed worst path. Update names a competing path. Skip follows cost evaluation. Connectivity prunes occur before cost evaluation.</p><div class="scroll"><table><thead><tr><th>Event</th><th>Access path and aliases</th><th>Cost</th><th>Rows</th><th>Line</th></tr></thead><tbody id="events"></tbody></table></div></section>
- <section class="panel detail-panel"><div class="panel-head"><h2>Evidence inspector</h2><span id="detail-kind" class="badge"></span></div><div id="detail"></div></section>
+ <section class="panel detail-panel" id="inspector-panel" aria-labelledby="inspector-title">
+  <div class="panel-head"><h2 id="inspector-title">Selected path</h2><span id="detail-kind" class="decision"></span></div>
+  <div class="inspector-body" tabindex="0" role="region" aria-label="Selected path evidence">
+   <div id="branch-inspector" aria-live="polite"></div>
+   <div id="detail" aria-live="polite" hidden></div>
+  </div>
+  <div class="retained-shortcuts">
+   <h3>Retained this round</h3>
+   <div id="retained-shortcuts" aria-label="Inspect a retained path"></div>
+  </div>
+ </section>
 </div>
-<details><summary>SQL and run provenance</summary><pre id="sql"></pre><pre id="provenance"></pre></details>
-<details><summary>Access-method generation and heuristic messages</summary><p class="note">These belong to access-method construction and cost adjustment. They are separate from the path decisions above.</p><pre id="access-log" class="raw"></pre></details>
-<footer><span id="footer-meta"></span><span>Planner costs use LogEst ≈ 10 × log₂(value). Benchmark timings use clock time.</span></footer>
+<dialog id="access-dialog" class="explorer-dialog" aria-labelledby="access-title">
+ <div class="dialog-head"><h2 id="access-title">Access code legend</h2><form method="dialog"><button>Close</button></form></div>
+ <p class="note" id="access-example"></p>
+ <div class="scroll"><table><thead><tr><th>Code</th><th>Access method</th><th>Required earlier tables</th></tr></thead><tbody id="access-key"></tbody></table></div>
+</dialog>
+<dialog id="plan-dialog" class="explorer-dialog" aria-labelledby="plan-title">
+ <div class="dialog-head"><h2 id="plan-title">SQL and execution plan</h2><form method="dialog"><button>Close</button></form></div>
+ <p class="note"><span id="version"></span> · <span id="footer-meta"></span></p>
+ <div class="plan-evidence">
+  <section><h3>EXPLAIN QUERY PLAN</h3><pre id="eqp" class="raw"></pre></section>
+  <section><h3>SQL</h3><pre id="sql" class="raw"></pre></section>
+ </div>
+ <details><summary>Run provenance</summary><pre id="provenance" class="raw"></pre></details>
+ <details><summary>Access methods and heuristic messages</summary><pre id="access-log" class="raw"></pre><div class="comparison" id="comparison"></div></details>
+</dialog>
+<dialog id="prefix-totals" class="explorer-dialog prefix-panel" aria-labelledby="totals-title">
+ <div class="dialog-head"><h2 id="totals-title">Build comparison</h2><form method="dialog"><button>Close</button></form></div>
+ <p class="note" id="prefix-mode"></p>
+ <p class="note prefix-round" id="prefix-round"></p>
+ <p class="note">Counts sum recorded generations. Timings show the median and interquartile interval for each build.</p>
+ <div class="scroll"><table id="prefix-metrics" aria-label="Baseline and modified optimizer metrics"></table></div>
+</dialog>
 </main>
 <script id="project-data" type="application/json">__PROJECT_DATA__</script>
 <script>
@@ -314,28 +351,104 @@ function validateBundle(data){
 function load(data){validateBundle(data);bundle=data;state.run=Math.max(0,bundle.runs.findIndex(r=>r.id==='join3'));state.pass=0;state.round=1;state.selection=null;const options=bundle.runs.map((r,i)=>dom('option',{value:i},r.title));$('run').replaceChildren(...options);$('run').value=state.run;$('error').style.display='none';updatePasses();render();}
 function updatePasses(){const b=bundle.runs[state.run].trace.blocks[0];state.pass=Math.min(state.pass,b.passes.length-1);$('pass').replaceChildren(...b.passes.map((p,i)=>dom('option',{value:i},`Pass ${i+1} · ${p.retry_of!==undefined?'unrestricted retry':p.row_estimate===0?'without sort cost':'ordering considered'}`)));$('pass').value=state.pass;state.round=Math.min(state.round,b.passes[state.pass].rounds.length-1);}
 function renderJoinGraph(run){
- const graph=$('join-graph');graph.replaceChildren();const count=run.graph.nodes.length,large=count>4,w=420,h=large?265:170;graph.setAttribute('viewBox',`0 0 ${w} ${h}`);
- const positions=large?{part:[55,45],lineitem:[170,45],orders:[305,45],customer:[305,125],n1:[305,210],region:[170,210],supplier:[55,125],n2:[55,210]}:Object.fromEntries(run.graph.nodes.map((n,i)=>[n.id,[50+i*(320/(count-1)),85]]));
- for(const edge of run.graph.edges){const [x1,y1]=positions[edge.from],[x2,y2]=positions[edge.to];const l=svg('line',{x1,y1,x2,y2,stroke:'#a0b8c5','stroke-width':2});l.append(svg('title',{},edge.predicate));graph.append(l);}
- for(const n of run.graph.nodes){const [x,y]=positions[n.id],g=svg('g');g.append(svg('rect',{x:x-43,y:y-20,width:86,height:40,rx:7,fill:n.filter?'#e8f5f1':'#f0f4f7',stroke:n.filter?'#7db7a9':'#bdcbd4'}),svg('text',{x,y:y+4,'text-anchor':'middle','font-size':12,fill:'#172b3a','font-weight':600},n.id),svg('title',{},`${n.id} → ${n.table}${n.role?' · '+n.role:''}${n.filter?' · '+n.filter:''}`));graph.append(g);}
- text($('graph-note'),large?'n1 is the customer nation; n2 is the supplier nation. Hover nodes and edges for filters and predicates.':'Green marks filtered tables. Hover an edge to read its equality predicate.');
+ const graph=$('join-graph');
+ graph.replaceChildren();
+ const count=run.graph.nodes.length,large=count>4, width=278;
+ const nodeWidth=large?76:Math.min(76,(width-8)/count-5), nodeHeight=large?27:38;
+ graph.toggleAttribute('data-complex',large);
+ graph.setAttribute('viewBox',`0 0 ${width} ${large?146:58}`);
+ const positions=large
+  ? {part:[43,20],lineitem:[139,20],orders:[235,20],customer:[235,73],
+     n1:[235,126],region:[139,126],supplier:[43,73],n2:[43,126]}
+  : Object.fromEntries(run.graph.nodes.map((node,i)=>[node.id,[width*(i+.5)/count,29]]));
+ for(const edge of run.graph.edges){
+  const [x1,y1]=positions[edge.from],[x2,y2]=positions[edge.to];
+  const line=svg('line',{class:'join-edge',x1,y1,x2,y2,'data-from':edge.from,'data-to':edge.to});
+  line.append(svg('title',{},edge.predicate));graph.append(line);
+ }
+ for(const node of run.graph.nodes){
+  const [x,y]=positions[node.id], group=svg('g',{class:'join-node','data-alias':node.id});
+  group.toggleAttribute('data-filtered',Boolean(node.filter));
+  group.append(svg('rect',{x:x-nodeWidth/2,y:y-nodeHeight/2,width:nodeWidth,height:nodeHeight,rx:6}));
+  if(!large)group.append(svg('text',{x,y:y-1,'text-anchor':'middle'},node.table));
+  group.append(svg('text',{x,y:y+(large?4:12),class:large?'':'alias-hint',
+   'text-anchor':'middle','data-alias-label':node.id},node.id));
+  group.append(svg('title',{},[node.id+' → '+node.table,node.role,node.filter].filter(Boolean).join(' · ')));
+  graph.append(group);
+ }
+ text($('graph-note'),large?'n1 and n2 are distinct nation aliases.':'Solid lines are equality predicates. Highlighted nodes are in the selected path.');
+}
+function highlightJoinPath(pass,path,kind){
+ const trail=labels(path,pass), candidate=trail.at(-1);
+ for(const node of $('join-graph').querySelectorAll('.join-node')){
+  const alias=node.dataset.alias, next=alias===candidate;
+  node.toggleAttribute('data-visited',trail.includes(alias)&&!next);
+  node.toggleAttribute('data-candidate',next);
+  if(next)node.setAttribute('data-kind',kind);
+  else node.removeAttribute('data-kind');
+ }
+ for(const edge of $('join-graph').querySelectorAll('.join-edge')){
+  edge.toggleAttribute('data-active',trail.includes(edge.dataset.from)&&trail.includes(edge.dataset.to));
+ }
+}
+function showEvidenceKind(kind){
+ $('detail-kind').dataset.kind=kind;
+ text($('detail-kind'),decisionLabel(kind));
+ $('inspector-panel').querySelector('.inspector-body').scrollTop=0;
 }
 function renderPaths(pass,block){
- const graph=$('search-graph');graph.replaceChildren();const rounds=pass.rounds.slice(0,state.round+1),col=175,gap=42,maxRows=Math.max(...rounds.map(r=>r.retained.length)),width=Math.max(800,rounds.length*col+35),height=Math.max(200,maxRows*gap+66);graph.setAttribute('width',width);graph.setAttribute('height',height);graph.setAttribute('viewBox',`0 0 ${width} ${height}`);
+ const graph=$('search-graph');graph.replaceChildren();const rounds=pass.rounds.slice(0,state.round+1),col=158,gap=42,maxRows=Math.max(...rounds.map(r=>r.retained.length)),width=rounds.length*col+26,height=Math.max(90,maxRows*gap+54);graph.setAttribute('width',width);graph.setAttribute('height',height);graph.setAttribute('viewBox',`0 0 ${width} ${height}`);
  const positions=new Map();rounds.forEach((r,i)=>r.retained.forEach((row,j)=>positions.set(row.path,[i*col+18,j*gap+42])));
- rounds.forEach((r,i)=>{graph.append(svg('text',{x:i*col+24,y:22,'font-size':11,fill:'#526575'},`Depth ${r.depth} · ${r.retained.length} retained`));for(const row of r.retained){const [x,y]=positions.get(row.path),parent=positions.get(row.path.slice(0,-1));if(parent){const [px,py]=parent;graph.append(svg('path',{d:`M ${px+145} ${py+16} C ${px+163} ${py+16}, ${x-18} ${y+16}, ${x} ${y+16}`,fill:'none',stroke:'#d3dfe5'}));}}});
+ rounds.forEach((r,i)=>{graph.append(svg('text',{x:i*col+24,y:22,'font-size':11,fill:'#526575'},`Depth ${r.depth} · ${r.retained.length} retained`));for(const row of r.retained){const [x,y]=positions.get(row.path),parent=positions.get(row.path.slice(0,-1));if(parent){const [px,py]=parent;graph.append(svg('path',{d:`M ${px+145} ${py+16} C ${px+152} ${py+16}, ${x-7} ${y+16}, ${x} ${y+16}`,fill:'none',stroke:'#b2c8d5'}));}}});
  rounds.forEach((r,i)=>r.retained.forEach(row=>{const [x,y]=positions.get(row.path),final=i===pass.rounds.length-1&&row.path===block.solution.path,active=i===state.round,g=svg('g',{role:'button',tabindex:0,'aria-label':`Inspect retained path ${row.path}: ${labels(row.path).join(' then ')}`});g.append(svg('rect',{x,y,width:145,height:32,rx:5,fill:final?'#fff6d9':active?'#e8f5f1':'#f3f5f7',stroke:final?'#b68a23':active?'#55a091':'#ccd7dd'}),svg('text',{x:x+8,y:y+13,'font-size':10,fill:'#526575'},row.path),svg('text',{x:x+8,y:y+26,'font-size':11,fill:'#172b3a'},`${labels(row.path).at(-1)} · cost ${row.cost}`),svg('title',{},labels(row.path).join(' → ')));const select=()=>{state.selection={...row,kind:'Retained',pass:state.pass};renderDetail();};g.addEventListener('click',select);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});graph.append(g);}));
 }
+function renderRetainedShortcuts(round,pass){
+ const box=$('retained-shortcuts');
+ box.replaceChildren(...round.retained.map(row=>{
+  const button=dom('button',{type:'button',
+   'aria-label':`Inspect retained path ${row.path}, ${labels(row.path,pass).join(' then ')}, cost ${row.cost}`});
+  button.append(dom('code',{},row.path),dom('span',{},`cost ${row.cost}`));
+  button.addEventListener('click',()=>{
+   state.selection={...row,kind:'Retained',pass:state.pass};
+   $('search-view').value='retained';
+   renderSearchView();
+  });
+  return button;
+ }));
+ if(!round.retained.length)box.append(dom('span',{class:'note'},'No retained paths'));
+}
+function visibleDecisions(round){
+ const filter=$('event-filter').value;
+ return round.events.filter(event=>filter==='all'||event.kind===filter);
+}
 function renderEvents(round){
- const filter=$('event-filter').value,rows=round.events.filter(e=>filter==='all'||e.kind===filter),body=$('events');body.replaceChildren();
- for(const event of rows){const tr=dom('tr',{tabindex:0,'aria-label':`Inspect ${decisionLabel(event.kind)} path ${event.path}`}),kind=dom('td',{class:`event-kind kind-${event.kind}`},decisionLabel(event.kind)),path=dom('td',{class:'path'});path.append(dom('code',{},event.path),dom('div',{},labels(event.path).join(' → ')));tr.append(kind,path,dom('td',{},event.cost??'—'),dom('td',{},event.rows??'—'),dom('td',{},event.source_line));const select=()=>{state.selection={...event,pass:state.pass};body.querySelectorAll('tr').forEach(x=>x.classList.remove('selected'));tr.classList.add('selected');renderDetail();};tr.addEventListener('click',select);tr.addEventListener('keydown',e=>{if(e.key==='Enter'){select();}});body.append(tr);}
+ const rows=visibleDecisions(round),body=$('events');body.replaceChildren();
+ const selectedLine=state.selection?.source_line??rows[0]?.source_line;
+ for(const event of rows){
+  const tr=dom('tr',{tabindex:0,'aria-label':`Inspect ${decisionLabel(event.kind)} path ${event.path}`});
+  tr.classList.toggle('selected',event.source_line===selectedLine);
+  const kind=dom('td',{class:'event-kind','data-kind':event.kind},decisionLabel(event.kind));
+  const path=dom('td',{class:'path'});
+  path.append(dom('code',{},event.path),dom('div',{},labels(event.path).join(' → ')));
+  tr.append(kind,path,dom('td',{},event.cost??'—'),dom('td',{},event.rows??'—'),dom('td',{},event.source_line));
+  const select=()=>{
+   state.selection={...event,pass:state.pass};
+   body.querySelector('.selected')?.classList.remove('selected');
+   tr.classList.add('selected');renderDetail();
+  };
+  tr.addEventListener('click',select);
+  tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
+  body.append(tr);
+ }
  if(!rows.length){const tr=dom('tr');tr.append(dom('td',{colspan:5,class:'empty'},'No decisions match this filter.'));body.append(tr);}
 }
 function renderDetail(){
  const {run,pass,round}=current(),box=$('detail');box.replaceChildren();
- const selection=state.selection||(round.retained[0]&&{...round.retained[0],kind:'Retained',pass:state.pass});
- if(!selection){text($('detail-kind'),'Empty frontier');return;}
- const p=current().block.passes[selection.pass];text($('detail-kind'),decisionLabel(selection.kind));
+ const first=$('search-view').value==='decisions'?visibleDecisions(round)[0]:round.retained[0];
+ const selection=state.selection||(first&&{kind:'Retained',...first,pass:state.pass});
+ if(!selection){showEvidenceKind('');highlightJoinPath(pass,'','');box.append(dom('p',{class:'note'},'No path to inspect.'));return;}
+ const p=current().block.passes[selection.pass];
+ showEvidenceKind(selection.kind);highlightJoinPath(p,selection.path,selection.kind);
  box.append(dom('div',{class:'detail-title'},labels(selection.path,p).join(' → ')),dom('code',{},`Access-method path ${selection.path}`));
  if(selection.kind==='DisconnectedPrune'){
   box.append(dom('p',{class:'note'},disconnectedExplanation(run,p,selection.path)),
@@ -346,7 +459,9 @@ function renderDetail(){
   box.append(dom('p',{class:'note'},desc));
  }
  if(selection.comparison)box.append(dom('p',{class:'note'},`${selection.comparison.relation==='was'?'Replaces':'Compared against'} ${selection.comparison.path}: ${labels(selection.comparison.path,p).join(' → ')}; cost ${selection.comparison.cost}, rows ${selection.comparison.rows}, unsorted cost ${selection.comparison.unsorted_cost}.`));
- for(const id of selection.path){const l=p.loops[id],row=dom('div',{class:'detail-loop'});row.append(dom('b',{},`${id} · ${l.access}`),dom('span',{},`  setup ${l.setup} / run ${l.run} / rows ${l.rows}; requires mask 0x${l.prerequisite_mask.toString(16)}`));box.append(row);}
+ const methods=dom('div');
+ for(const id of selection.path){const l=p.loops[id],row=dom('div',{class:'detail-loop'});row.append(dom('b',{},`${id} · ${l.access}`),dom('span',{},`  setup ${l.setup} / run ${l.run} / rows ${l.rows}; requires mask 0x${l.prerequisite_mask.toString(16)}`));methods.append(row);}
+ appendInspectorAccess(box,methods,selection.path.length);
  const line=selection.source_line;box.append(dom('p',{class:'source-ref'},`Raw trace line ${line} · ${run.id}`));const pre=dom('pre',{class:'raw'});text(pre,run.trace.raw_lines.slice(Math.max(0,line-3),line+2).map((s,i)=>`${Math.max(1,line-2)+i} ${s}`).join('\n'));box.append(pre);
 }
 function renderComparison(){const box=$('comparison');box.replaceChildren();for(const id of ['q8_default','q8_starquery_disabled']){const r=bundle.runs.find(r=>r.id===id);if(!r)continue;const b=r.trace.blocks[0],cell=dom('div');cell.append(dom('strong',{},r.setting==='default'?'Q8 default heuristic':'Q8 star heuristic disabled'),dom('span',{},`N=${b.path_limit} · New ${b.event_counts.New||0} · Update ${b.event_counts.Update||0} · Skip ${b.event_counts.Skip||0}`));box.append(cell);}}
@@ -365,6 +480,26 @@ function timingCell(timing,phase,scale,unit){
  const value=ns=>Number(ns/scale).toLocaleString(undefined,{maximumFractionDigits:2});
  return `${value(m.median)} ${unit} [${value(m.q1)}, ${value(m.q3)}]`;
 }
+function renderQuickComparison(runs){
+ const runtimeUnit=runs.every(r=>r.timing?.execute_ns?.median<1e6)?'µs':'ms';
+ const value=(run,phase,scale)=>{
+  const median=run.timing?.[phase]?.median;
+  return Number.isFinite(median)?Number((median/scale).toPrecision(4)).toString():'—';
+ };
+ const metrics=[
+  ['Costed extensions',r=>r.search.counts.costed.toLocaleString()],
+  ['Median prep (µs)',r=>value(r,'prepare_ns',1e3)],
+  [`Median exec (${runtimeUnit})`,r=>value(r,'execute_ns',runtimeUnit==='ms'?1e6:1e3)],
+ ];
+ const box=$('quick-comparison');
+ box.replaceChildren(...metrics.map(([label,metric])=>{
+  const item=dom('div',{class:'quick-metric'}), values=dom('dd');
+  values.append(dom('span',{class:'original-value',title:'Original SQLite'},metric(runs[0])),
+   dom('span',{class:'value-arrow'},' → '),dom('span',{class:'modified-value',title:'Modified SQLite'},metric(runs[1])));
+  item.append(dom('dt',{},label),values);
+  return item;
+ }));
+}
 function renderPrefixComparison(run,pass,round){
  const experiment=run.experiment;
  const pruning=experiment?.configuration==='modified';
@@ -380,6 +515,7 @@ function renderPrefixComparison(run,pass,round){
  const c=round.counts;
  text($('prefix-round'),`Depth ${round.depth} · ${c.considered} extensions · ${c.prereq} unmet prerequisites · ${c.used} already visited · ${c.automatic} automatic-index rejections · ${c.disconnected} connectivity prunes · ${c.costed} cost evaluations · ${c.retained} retained`);
  const runs=['baseline','modified'].map(config=>bundle.runs[prefixRun(experiment.query,config)].experiment);
+ renderQuickComparison(runs);
  const table=$('prefix-metrics'),head=dom('thead'),header=dom('tr');
  header.append(dom('th',{scope:'col'},'Metric'));
  runs.forEach((r,i)=>header.append(dom('th',{
@@ -410,8 +546,13 @@ function render(){
  const {run,block,pass,round}=current();
  const metadata=run.experiment?.metadata||bundle.metadata;
  const kinds=run.experiment?.configuration==='modified'?['New','Update','Skip','DisconnectedPrune']:['New','Update','Skip'];
+ $('viewer-main').dataset.configuration=run.experiment?.configuration||'baseline';
+ $('costed-stat').hidden=!round.counts;
+ text($('stat-costed'),round.counts?.costed);
  text($('stat-tables'),block.table_count);text($('stat-limit'),pass.path_limit);text($('stat-retained'),round.retained.length);text($('stat-events'),round.events.length);
- text($('stat-kinds'),kinds.map(k=>`${round.events.filter(e=>e.kind===k).length} ${decisionLabel(k)}`).join(' · '));
+ const counts=new Map(kinds.map(k=>[k,0]));
+ for(const event of round.events)counts.set(event.kind,(counts.get(event.kind)||0)+1);
+ $('stat-kinds').replaceChildren(...kinds.map(k=>dom('span',{class:'decision','data-kind':k},`${counts.get(k)} ${decisionLabel(k)}`)));
  text($('round-label'),`${round.depth} / ${block.table_count} tables`);$('prev').disabled=state.round===0;$('next').disabled=state.round===pass.rounds.length-1;
  text($('version'),`SQLite ${bundle.metadata.sqlite_version}`);text($('heuristic'),block.star_applied?'Star cost adjustment active':'No star cost adjustment');
  text($('final-order'),`${labels(block.solution.path,block.passes.at(-1)).join(' → ')} · cost ${block.solution.cost} LogEst`);
@@ -423,7 +564,7 @@ function render(){
  text($('access-log'),[...block.access_events,...block.annotations].sort((a,b)=>a.source_line-b.source_line).map(x=>`${x.source_line} ${x.raw}`).join('\n'));
  text($('footer-meta'),`Captured ${metadata.captured_utc.slice(0,10)} · ${run.id} · pass ${state.pass+1}`);
  renderPrefixComparison(run,pass,round);
- renderJoinGraph(run);renderPaths(pass,block);renderEvents(round);renderDetail();renderComparison();
+ renderJoinGraph(run);renderPaths(pass,block);renderEvents(round);renderRetainedShortcuts(round,pass);renderComparison();
  renderSearchView();
 }
 /*__PRESENTATION_SCRIPT__*/
@@ -432,7 +573,11 @@ $('open-prefix').addEventListener('click',()=>selectPrefixRun(current().run.id,'
 $('prefix-config').addEventListener('change',()=>selectPrefixRun(current().run.experiment.query,$('prefix-config').value));
 $('pass').addEventListener('change',()=>{state.pass=Number($('pass').value);state.round=0;state.selection=null;render();});
 for(const [id,delta] of [['prev',-1],['next',1]])$(''+id).addEventListener('click',()=>{state.round+=delta;state.selection=null;render();});
-$('event-filter').addEventListener('change',()=>renderEvents(current().round));
+$('event-filter').addEventListener('change',()=>{state.selection=null;renderEvents(current().round);renderDetail();});
+for(const button of document.querySelectorAll('[data-dialog]')){
+ button.setAttribute('aria-haspopup','dialog');
+ button.addEventListener('click',()=>$(button.dataset.dialog).showModal());
+}
 $('file').addEventListener('change',async()=>{try{const file=$('file').files[0];if(file){load(JSON.parse(await file.text()));setupPresentation();setViewerMode('explorer');}}catch(e){text($('error'),e.message);$('error').style.display='block';}});
 const embeddedData = $('project-data').textContent;
 if (embeddedData.trim().startsWith('__')) {
