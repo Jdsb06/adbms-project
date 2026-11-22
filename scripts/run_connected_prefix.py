@@ -44,7 +44,7 @@ def cli(config):
     return BUILD / f"{config}-trace/sqlite3d"
 
 
-def ordered_stamps():
+def run_metadata():
     return {"captured_utc": datetime.now(timezone.utc).isoformat(),
             "platform": platform.platform(), "database_unchanged": True}
 
@@ -91,7 +91,7 @@ def check_neighbors(run):
 
 
 def trace_runs(workloads, databases, out, hashes):
-    results = {"metadata": {**ordered_stamps(), "trace_mask": PREFIX_TRACE_MASK,
+    results = {"metadata": {**run_metadata(), "trace_mask": PREFIX_TRACE_MASK,
                             "where_c_sha256": digest(ROOT / "src/sqlite-src-3540100/src/where.c"),
                             "binaries": {c: digest(cli(c)) for c in CONFIGS},
                             "databases": hashes},
@@ -150,9 +150,13 @@ def measure(binary, db, sql, warmup, trials, prep_batch, exec_batch):
     return samples, details
 
 
+def eqp_details(lines):
+    return [line.lstrip("| `-") for line in lines]
+
+
 def timing_runs(workloads, databases, out, hashes, args):
     binaries = {c: build_measure(c) for c in CONFIGS}
-    results = {"metadata": {**ordered_stamps(), "databases": hashes, "clock": "CLOCK_MONOTONIC",
+    results = {"metadata": {**run_metadata(), "databases": hashes, "clock": "CLOCK_MONOTONIC",
                             "unit": "ns per statement", "warmup_samples_per_group": args.warmup,
                             "trials_per_group": args.trials, "groups": args.groups,
                             "group_orders": "baseline/modified, then modified/baseline; repeat",
@@ -164,6 +168,8 @@ def timing_runs(workloads, databases, out, hashes, args):
     records = []
     trace_path = out / "results/search.json"
     traced = json.loads(trace_path.read_text()) if trace_path.is_file() else None
+    if traced and any(traced["metadata"]["databases"].get(k) != v for k, v in hashes.items()):
+        raise ValueError("Trace database hashes differ. Capture traces for these databases first.")
     for definition in workloads:
         query = definition["id"]
         sql = ROOT / definition["sql_file"]
@@ -196,14 +202,14 @@ def timing_runs(workloads, databases, out, hashes, args):
                                   "iqr": q3 - q1, "samples": len(values)}
             if traced and query in traced["queries"]:
                 template = traced["queries"][query][config]["eqp"]
-                if details[config]["eqp"] != [line.lstrip("| `-") for line in template]:
+                if details[config]["eqp"] != eqp_details(template):
                     raise ValueError(f"Timing build chose a different EQP for {query}/{config}")
             comparison["configurations"][config] = {**details[config], **moments}
         results["queries"][query] = comparison
         print(query, "identical results", details["baseline"]["rows"], details["baseline"]["digest"],
               flush=True)
     with (out / "results/timing.csv").open("w", newline="") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(("query", "configuration", "phase", "group", "trial", "ns_per_statement"))
         writer.writerows(records)
     return results
@@ -221,12 +227,18 @@ def make_viewer(out, target):
         for config in CONFIGS:
             raw = (out / "traces" / f"{query}-{config}.trace.txt").read_text()
             time = timing.get("queries", {}).get(query, {}).get("configurations", {}).get(config)
+            recorded = search["queries"][query][config]
+            database = "fact" if definition is FACT else "tpch"
+            if time and (time["eqp"] != eqp_details(recorded["eqp"]) or
+                         timing["metadata"]["databases"].get(database) !=
+                         search["metadata"]["databases"].get(database)):
+                time = None
             bundle["runs"].append({
                 **definition, "id": f"{query}-{config}",
                 "title": f"{definition['title']} · {config}",
                 "sql": (ROOT / definition["sql_file"]).read_text(), "trace": parse_trace(raw),
                 "experiment": {"query": query, "configuration": config,
-                               "search": search["queries"][query][config],
+                               "search": {key: recorded[key] for key in ("counts", "event_counts", "solution")},
                                "metadata": search["metadata"], "timing": time},
             })
     build_viewer(bundle, target)
@@ -260,17 +272,16 @@ def main():
                        input=(FIXTURES / "fact_setup.sql").read_text(), text=True, check=True)
         databases = {q["id"]: fact_db if q is FACT else args.database.resolve() for q in definitions()}
         workloads = [q for q in definitions() if databases[q["id"]].is_file()]
-        hashes = {name: digest(path) for path, name in
-                  {databases[q["id"]]: "fact" if q is FACT else "tpch" for q in workloads}.items()}
+        files = {"fact" if q is FACT else "tpch": databases[q["id"]] for q in workloads}
+        hashes = {name: digest(path) for name, path in files.items()}
         if args.phase in ("traces", "all"):
             search = trace_runs(workloads, databases, out, hashes)
             write_json(out / "results/search.json", search)
         if args.phase in ("timing", "all"):
             timing = timing_runs(workloads, databases, out, hashes, args)
             write_json(out / "results/timing.json", timing)
-        for q in workloads:
-            name = "fact" if q is FACT else "tpch"
-            if digest(databases[q["id"]]) != hashes[name]:
+        for name, path in files.items():
+            if digest(path) != hashes[name]:
                 raise ValueError(f"{name} database changed during the experiment")
 
 

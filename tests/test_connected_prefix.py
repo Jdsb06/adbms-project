@@ -168,6 +168,28 @@ class ConnectedPrefixTests(unittest.TestCase):
             parse_trace(modified[1].replace("prefix=0x1 self=0x4 neighbors=0x2",
                                            "prefix=0x1 self=0x4 neighbors=0x3", 1))
 
+    @unittest.skipUnless(TPCH.is_file(), "TPC-H SF1 database unavailable")
+    def test_q8_keeps_star_capacity_and_distinct_nation_aliases(self):
+        definition = query_definitions()[3]
+        base, mod = [
+            capture(binary, TPCH, definition, 30, PREFIX_TRACE_MASK)[0]["trace"]
+            for binary in (BASELINE, MODIFIED)
+        ]
+        before, after = (trace["blocks"][0] for trace in (base, mod))
+        for block in (before, after):
+            self.assertTrue(block["star_applied"])
+            self.assertEqual([p["path_limit"] for p in block["passes"]], [18, 18])
+        masks = {loop["alias"]: loop["self_mask"] for loop in after["loops"].values()}
+        self.assertNotEqual(masks["n1"], masks["n2"])
+        self.assertTrue(all(p["prefix_mode"] == "connected" for p in after["passes"]))
+        self.assertGreater(after["event_counts"]["DisconnectedPrune"], 0)
+        base_costed, mod_costed = [
+            sum(r["counts"]["costed"] for p in block["passes"] for r in p["rounds"])
+            for block in (before, after)
+        ]
+        self.assertLess(mod_costed, base_costed)
+        self.assertEqual(base["eqp"], mod["eqp"])
+
 
 if __name__ == "__main__":
     unittest.main()
