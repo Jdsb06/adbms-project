@@ -5831,6 +5831,120 @@ static SQLITE_NOINLINE int whereLoopIsNoBetter(
   return 1;
 }
 
+#ifdef SQLITE_EXPERIMENT_CONNECTED_PREFIX
+/*
+** Construct the undirected graph of direct join equalities. Edges come
+** from original WHERE/ON terms, before considering any access method.
+** Return the search mode for tracing. Only "connected" enables pruning.
+*/
+static const char *wherePrefixGraph(WhereInfo *pWInfo, Bitmask *aNeighbor){
+  SrcList *pTab = pWInfo->pTabList;
+  Select *pSelect = pWInfo->pSelect;
+  WhereClause *pWC = &pWInfo->sWC;
+  WhereMaskSet *pMask = &pWInfo->sMaskSet;
+  Bitmask mSeen, mNext, mAll = 0;
+  int n = pTab->nSrc;
+  int i;
+
+  if( n<2 || n!=pWInfo->nLevel ) return "table-count";
+  if( pSelect==0 || pSelect->pEList==0 || pSelect->pLimit
+   || (pSelect->selFlags & (SF_Correlated|SF_UpdateFrom|SF_WinRewrite))!=0
+  ){
+    return "select-shape";
+  }
+  for(i=0; i<n; i++){
+    SrcItem *pItem = &pTab->a[i];
+    if( pItem->fg.wasOuterJoin
+     || (pItem->fg.jointype & (JT_CROSS|JT_OUTER|JT_LTORJ|JT_NATURAL))!=0
+    ){
+      return "join-barrier";
+    }
+    if( pItem->pSTab==0 || !IsOrdinaryTable(pItem->pSTab)
+     || (pItem->pSTab->tabFlags & TF_Ephemeral)!=0
+     || pItem->fg.isSubquery || pItem->fg.isTabFunc || pItem->fg.isCorrelated
+     || pItem->fg.fromExists || pItem->fg.isUsing
+    ){
+      return "source-shape";
+    }
+    assert( sqlite3WhereGetMask(pMask, pItem->iCursor)==MASKBIT(i) );
+    mAll |= MASKBIT(i);
+  }
+  if( pMask->bVarSelect
+   || (pSelect->pHaving && ExprHasProperty(pSelect->pHaving, EP_Subquery))
+  ){
+    return "subquery";
+  }
+  for(i=0; i<pSelect->pEList->nExpr; i++){
+    if( ExprHasProperty(pSelect->pEList->a[i].pExpr, EP_Subquery) ){
+      return "subquery";
+    }
+  }
+  if( pWInfo->pOrderBy ){
+    for(i=0; i<pWInfo->pOrderBy->nExpr; i++){
+      if( ExprHasProperty(pWInfo->pOrderBy->a[i].pExpr, EP_Subquery) ){
+        return "subquery";
+      }
+    }
+  }
+
+  memset(aNeighbor, 0, n*sizeof(Bitmask));
+  for(i=0; i<pWC->nBase; i++){
+    WhereTerm *pTerm = &pWC->a[i];
+    Expr *pExpr = pTerm->pExpr;
+    Bitmask m = pTerm->prereqAll;
+    Bitmask mLeft, mRight;
+    int j;
+
+    if( pTerm->wtFlags & TERM_VIRTUAL ) continue;
+    if( ExprHasProperty(pExpr, EP_Subquery|EP_OuterON|EP_HasFunc) ){
+      return "predicate-shape";
+    }
+    if( (m & (m-1))==0 ) continue;  /* Constant or single-table filter */
+    if( pExpr->op!=TK_EQ || pExpr->pLeft==0 || pExpr->pRight==0
+     || pExpr->pLeft->op!=TK_COLUMN || pExpr->pRight->op!=TK_COLUMN
+     || ExprHasProperty(pExpr->pLeft, EP_FixedCol|EP_IfNullRow)
+     || ExprHasProperty(pExpr->pRight, EP_FixedCol|EP_IfNullRow)
+    ){
+      return "predicate-shape";
+    }
+    mLeft = sqlite3WhereGetMask(pMask, pExpr->pLeft->iTable);
+    mRight = sqlite3WhereGetMask(pMask, pExpr->pRight->iTable);
+    if( mLeft==0 || mRight==0 || mLeft==mRight || (mLeft|mRight)!=m ){
+      return "predicate-shape";
+    }
+    for(j=0; j<n; j++){
+      if( m & MASKBIT(j) ) aNeighbor[j] |= m ^ MASKBIT(j);
+    }
+  }
+
+  /* Flood the graph to rule out queries with a Cartesian component. */
+  mNext = MASKBIT(0);
+  do{
+    mSeen = mNext;
+    for(i=0; i<n; i++){
+      if( mSeen & MASKBIT(i) ) mNext |= aNeighbor[i];
+    }
+  }while( mSeen!=mNext );
+  return mSeen==mAll ? "connected" : "disconnected-graph";
+}
+#endif /* SQLITE_EXPERIMENT_CONNECTED_PREFIX */
+
+#if defined(WHERETRACE_ENABLED) && defined(SQLITE_EXPERIMENT_PREFIX_TRACE)
+# define PREFIX_TRACE 0x20000000
+# define PREFIX_COUNT(X) if( bPrefixTrace ) ++sCount.X
+typedef struct PrefixCount PrefixCount;
+struct PrefixCount {
+  int considered;      /* All calls through the inner (WhereLoop) loop */
+  int prereq;          /* Rejected because prerequisites are missing */
+  int used;            /* Rejected because the table is already visited */
+  int automatic;       /* Rejected by the existing automatic-index gate */
+  int disconnected;    /* Rejected by the connectivity experiment */
+  int costed;          /* Reached cost evaluation and N3 retention */
+};
+#else
+# define PREFIX_COUNT(X)
+#endif
+
 /*
 ** Given the list of WhereLoop objects at pWInfo->pLoops, this routine
 ** attempts to find the lowest cost path that visits each WhereLoop
@@ -5863,6 +5977,17 @@ static int wherePathSolver(WhereInfo *pWInfo, LogEst nRowEst){
   LogEst *aSortCost = 0;    /* Sorting and partial sorting costs */
   char *pSpace;             /* Temporary memory used by this routine */
   int nSpace;               /* Bytes of space allocated at pSpace */
+#ifdef SQLITE_EXPERIMENT_CONNECTED_PREFIX
+  Bitmask aNeighbor[BMS];   /* Join neighbors indexed by FROM position */
+  const char *zPrefixMode = wherePrefixGraph(pWInfo, aNeighbor);
+  int bConnected = strcmp(zPrefixMode, "connected")==0;
+#elif defined(PREFIX_TRACE)
+  const char *zPrefixMode = "baseline";
+#endif
+#ifdef PREFIX_TRACE
+  int bPrefixTrace = (sqlite3WhereTrace & PREFIX_TRACE)!=0;
+  PrefixCount sCount;
+#endif
 
   pParse = pWInfo->pParse;
   nLoop = pWInfo->nLevel;
@@ -5929,6 +6054,13 @@ static int wherePathSolver(WhereInfo *pWInfo, LogEst nRowEst){
   ** TUNING: Do not let the number of iterations go above 28.  If the cost
   ** of computing an automatic index is not paid back within the first 28
   ** rows, then do not use the automatic index. */
+#ifdef SQLITE_EXPERIMENT_CONNECTED_PREFIX
+wherePrefixRetry:
+#endif
+#ifdef PREFIX_TRACE
+  WHERETRACE(PREFIX_TRACE, ("PrefixSearch mode=%s capacity=%d\n",
+                           zPrefixMode, mxChoice));
+#endif
   aFrom[0].nRow = MIN(pParse->nQueryLoop, 48);  assert( 48==sqlite3LogEst(28) );
   nFrom = 1;
   assert( aFrom[0].isOrdered==0 );
@@ -5947,6 +6079,9 @@ static int wherePathSolver(WhereInfo *pWInfo, LogEst nRowEst){
   ** best paths at each generation */
   for(iLoop=0; iLoop<nLoop; iLoop++){
     nTo = 0;
+#ifdef PREFIX_TRACE
+    if( bPrefixTrace ) memset(&sCount, 0, sizeof(sCount));
+#endif
     for(ii=0, pFrom=aFrom; ii<nFrom; ii++, pFrom++){
       for(pWLoop=pWInfo->pLoops; pWLoop; pWLoop=pWLoop->pNextLoop){
         LogEst nOut;                      /* Rows visited by (pFrom+pWLoop) */
@@ -5956,19 +6091,44 @@ static int wherePathSolver(WhereInfo *pWInfo, LogEst nRowEst){
         Bitmask maskNew;                  /* Mask of src visited by (..) */
         Bitmask revMask;                  /* Mask of rev-order loops for (..) */
 
-        if( (pWLoop->prereq & ~pFrom->maskLoop)!=0 ) continue;
-        if( (pWLoop->maskSelf & pFrom->maskLoop)!=0 ) continue;
+        PREFIX_COUNT(considered);
+        if( (pWLoop->prereq & ~pFrom->maskLoop)!=0 ){
+          PREFIX_COUNT(prereq);
+          continue;
+        }
+        if( (pWLoop->maskSelf & pFrom->maskLoop)!=0 ){
+          PREFIX_COUNT(used);
+          continue;
+        }
         if( (pWLoop->wsFlags & WHERE_AUTO_INDEX)!=0 && pFrom->nRow<3 ){
           /* Do not use an automatic index if the this loop is expected
           ** to run less than 1.25 times.  It is tempting to also exclude
           ** automatic index usage on an outer loop, but sometimes an automatic
           ** index is useful in the outer loop of a correlated subquery. */
           assert( 10==sqlite3LogEst(2) );
+          PREFIX_COUNT(automatic);
           continue;
         }
+#ifdef SQLITE_EXPERIMENT_CONNECTED_PREFIX
+        if( bConnected && iLoop>0
+         && (aNeighbor[pWLoop->iTab] & pFrom->maskLoop)==0
+        ){
+          PREFIX_COUNT(disconnected);
+#ifdef PREFIX_TRACE
+          if( bPrefixTrace ){
+            sqlite3DebugPrintf("DisconnectedPrune %s depth=%d prefix=0x%llx"
+                " self=0x%llx neighbors=0x%llx reason=no_join_predicate\n",
+                wherePathName(pFrom, iLoop, pWLoop), iLoop+1,
+                pFrom->maskLoop, pWLoop->maskSelf, aNeighbor[pWLoop->iTab]);
+          }
+#endif
+          continue;
+        }
+#endif
 
         /* At this point, pWLoop is a candidate to be the next loop.
         ** Compute its cost */
+        PREFIX_COUNT(costed);
         rUnsort = pWLoop->rRun + pFrom->nRow;
         if( pWLoop->rSetup ){
           rUnsort = sqlite3LogEstAdd(pWLoop->rSetup, rUnsort);
@@ -6138,6 +6298,14 @@ static int wherePathSolver(WhereInfo *pWInfo, LogEst nRowEst){
       }
     }
 
+#ifdef PREFIX_TRACE
+    if( bPrefixTrace ){
+      sqlite3DebugPrintf("PrefixCounts depth=%d considered=%d prereq=%d"
+          " used=%d automatic=%d disconnected=%d costed=%d retained=%d\n",
+          iLoop+1, sCount.considered, sCount.prereq, sCount.used,
+          sCount.automatic, sCount.disconnected, sCount.costed, nTo);
+    }
+#endif
 #ifdef WHERETRACE_ENABLED  /* >=2 */
     if( sqlite3WhereTrace & 0x02 ){
       LogEst rMin, rFloor = 0;
@@ -6174,6 +6342,25 @@ static int wherePathSolver(WhereInfo *pWInfo, LogEst nRowEst){
     aTo = aFrom;
     aFrom = pFrom;
     nFrom = nTo;
+#ifdef SQLITE_EXPERIMENT_CONNECTED_PREFIX
+    if( bConnected && nFrom==0 ){
+      /* The bounded search or access-method prerequisites can exhaust the
+      ** restricted frontier. Retry this solver pass with its original
+      ** WhereLoops, costs and capacity before reporting an error. */
+      bConnected = 0;
+      zPrefixMode = "unrestricted-retry";
+      aTo = (WherePath*)pSpace;
+      aFrom = aTo+mxChoice;
+      memset(aFrom, 0, offsetof(WherePath,aLoop));
+      if( aSortCost ) memset(aSortCost, 0, sizeof(LogEst)*nOrderBy);
+#ifdef PREFIX_TRACE
+      WHERETRACE(PREFIX_TRACE, ("PrefixRetry depth=%d\n", iLoop+1));
+#endif
+      WHERETRACE(0x002, ("---- begin solver.  (nRowEst=%d, nQueryLoop=%d)\n",
+                         nRowEst, pParse->nQueryLoop));
+      goto wherePrefixRetry;
+    }
+#endif
   }
 
   if( nFrom==0 ){
@@ -6267,6 +6454,8 @@ static int wherePathSolver(WhereInfo *pWInfo, LogEst nRowEst){
   sqlite3StackFreeNN(pParse->db, pSpace);
   return SQLITE_OK;
 }
+#undef PREFIX_COUNT
+#undef PREFIX_TRACE
 
 /*
 ** This routine implements a heuristic designed to improve query planning.

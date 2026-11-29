@@ -97,23 +97,35 @@ function expansionBranches(pass, round, prefixes, includeUsed) {
 }
 
 function decisionBadge(kind) {
-  return dom("span", {class: "decision", "data-kind": kind}, kind);
+  return dom("span", {class: "decision", "data-kind": kind}, decisionLabel(kind));
 }
 
 function outcome(candidate) {
   if (candidate.survived) return "Retained";
   if (candidate.replacedBy) return `Replaced by ${candidate.replacedBy}`;
+  if (candidate.kind === "DisconnectedPrune") return "Rejected before costing";
   if (candidate.kind === "New" || candidate.kind === "Update") return "Dropped before round end";
   return "";
+}
+
+function appendInspectorAccess(inspector, methods, depth) {
+  if (depth <= 3) {
+    inspector.append(methods);
+    return;
+  }
+  const details = dom("details", {class: "inspector-access"});
+  details.append(dom("summary", {}, `Access methods · ${depth} steps`), methods);
+  inspector.append(details);
 }
 
 function renderBranchInspector(run, pass, candidate) {
   const inspector = $("branch-inspector");
   inspector.replaceChildren();
+  showEvidenceKind(candidate.kind);
+  highlightJoinPath(pass, candidate.path, candidate.kind);
   const title = dom("div", {class: "branch-root"});
   title.append(dom("code", {}, candidate.path),
-    dom("strong", {}, labels(candidate.path, pass).map(alias => aliasName(run, alias)).join(" → ")),
-    decisionBadge(candidate.kind));
+    dom("strong", {}, labels(candidate.path, pass).map(alias => aliasName(run, alias)).join(" → ")));
   const result = outcome(candidate);
   if (result) title.append(dom("span", {class: "branch-outcome"}, result));
   inspector.append(title);
@@ -125,8 +137,15 @@ function renderBranchInspector(run, pass, candidate) {
     step.append(dom("code", {}, id), dom("span", {}, accessDescription(run, pass.loops[id])));
     steps.append(step);
   }
-  inspector.append(steps);
+  appendInspectorAccess(inspector, steps, candidate.path.length);
   if (candidate.source_line) {
+    if (candidate.kind === "DisconnectedPrune") {
+      inspector.append(dom("p", {class: "note"}, disconnectedExplanation(run, pass, candidate.path)),
+        dom("p", {class: "source-ref"}, "Join-graph annotation. The trace below records the rejected path and its masks."),
+        dom("pre", {class: "raw"},
+          `Line ${candidate.source_line}  ${run.trace.raw_lines[candidate.source_line - 1]}`));
+      return;
+    }
     const metrics = `Estimated cost ${candidate.cost} · estimated rows ${candidate.rows} (LogEst)`;
     const comparison = candidate.comparison;
     const decision = comparison
@@ -135,6 +154,10 @@ function renderBranchInspector(run, pass, candidate) {
     inspector.append(dom("p", {class: "note"}, comparison
       ? decision + ". Estimates below use LogEst."
       : `${metrics}. ${decision}`));
+    if (candidate.survived && hasDisconnectedExtension(run, pass, candidate.path)) {
+      inspector.append(dom("p", {class: "source-ref"},
+        "Join-graph annotation. This retained path adds a table with no direct equality to the prefix."));
+    }
     if (comparison) {
       const choices = dom("div", {class: "cost-comparison", "aria-label": "Path estimates compared"});
       for (const [label, path] of [["Candidate", candidate], ["Competing path", comparison]]) {
@@ -170,6 +193,7 @@ function renderBranches({run, pass, round}, prefixes, prefixFilter) {
   const branches = expansionBranches(pass, round, visible, $("include-used").checked);
   const graph = $("branch-graph");
   graph.replaceChildren();
+  graph.dataset.prefixCount = branches.length;
   graph.scrollTop = 0;
   const distinctOrders = new Set();
   const buttons = [];
@@ -190,7 +214,7 @@ function renderBranches({run, pass, round}, prefixes, prefixFilter) {
       if (!order.alreadyUsed) distinctOrders.add(orderedAliases.join(","));
       const group = dom("li", {class: "branch-order", "data-order": orderedAliases.join(",")});
       const orderHeading = dom("div", {class: "branch-order-title"});
-      orderHeading.append(dom("strong", {}, orderedAliases.join(" → ")),
+      orderHeading.append(dom("strong", {}, `${path ? "+ " : ""}${aliasName(run, order.alias)}`),
         dom("span", {class: "branch-count"}, order.alreadyUsed ? "Already used" :
           `${order.variants.length} access ${order.variants.length === 1 ? "option" : "options"}`));
       const leaves = dom("ul", {class: "branch-leaves"});
@@ -207,7 +231,9 @@ function renderBranches({run, pass, round}, prefixes, prefixFilter) {
         if (status) button.append(dom("span", {
           class: candidate.survived ? "branch-outcome survived" : "branch-outcome",
         }, status));
-        if (candidate.source_line) button.append(dom("span", {class: "branch-cost"}, `Cost ${candidate.cost}`));
+        if (Number.isFinite(candidate.cost)) {
+          button.append(dom("span", {class: "branch-cost"}, `Cost ${candidate.cost}`));
+        }
         button.append(dom("span", {class: "branch-method"}, accessDescription(run, candidate.loop, true)));
         leaf.append(button);
         leaves.append(leaf);
@@ -247,9 +273,16 @@ function renderBranches({run, pass, round}, prefixes, prefixFilter) {
       selectBranch(entry);
     });
   }
-  const first = buttons.find(entry => entry.candidate.survived) || buttons[0];
+  const example = run.experiment?.query === "join3" && round.depth === 2
+    && buttons.find(entry => entry.candidate.path === "05");
+  const first = example || buttons.find(entry => entry.candidate.survived) || buttons[0];
   if (first) selectBranch(first);
-  else $("branch-inspector").replaceChildren();
+  else {
+    $("branch-inspector").replaceChildren(dom("p", {class: "note"}, "No extensions to inspect."));
+    showEvidenceKind("");
+    highlightJoinPath(pass, "", "");
+  }
+  if (example) revealBranch(example.button);
   prepareReplay(buttons);
 }
 
@@ -385,13 +418,19 @@ function renderAccessKey({run, pass}) {
 let lastExpansionRound;
 function renderSearchView() {
   const context = current();
-  const retainedView = $("search-view").value === "retained";
-  $("expansion-view").hidden = retainedView;
-  $("retained-view").hidden = !retainedView;
+  const mode = $("search-view").value;
+  const expanded = mode === "expansion";
+  for (const name of ["expansion", "retained", "decisions"]) {
+    $(`${name}-view`).hidden = name !== mode;
+  }
+  $("branch-inspector").hidden = !expanded;
+  $("detail").hidden = expanded;
   renderAccessKey(context);
-  if (retainedView) {
+  if (!expanded) {
     toggleReplay(false);
     lessonIndex = -1;
+    if (mode === "retained") renderRetainedSearch(context);
+    renderDetail();
     return;
   }
   renderLesson(context);
@@ -410,7 +449,11 @@ function renderSearchView() {
   renderBranches(context, prefixes, filter.value);
 }
 
-$("search-view").addEventListener("change", renderSearchView);
+$("search-view").addEventListener("change", () => {
+  state.selection = null;
+  renderEvents(current().round);
+  renderSearchView();
+});
 $("prefix-filter").addEventListener("change", () => {
   endLesson();
   renderSearchView();

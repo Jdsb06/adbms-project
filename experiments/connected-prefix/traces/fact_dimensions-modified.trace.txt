@@ -1,0 +1,69 @@
+*** Optimizer Start *** (wctrlFlags: 0x0)
+    add: * 0.01.00            a                     f 800100 N 0 cost 0,96,60
+    add: * 0.01.02            a                     f 801101 N 1 cost 0,35,-1
+replace: * 0.01.00            a                     f 800100 N 0 cost 0,96,60
+   with: * 0.01.00            a._1                1 f 001241 N 1 cost 0,35,0
+subset cost adjustment 35,0 to 35,-1
+   skip: * 0.01.02            a._1                2 f 001241 N 2 cost 0,35,-1
+    add: * 1.02.04            f                     f 004000 N 1 cost 250,53,43
+    add: * 1.02.00            f                     f 000100 N 0 cost 0,196,180
+    add: * 1.02.01            f.fact_ab           1 f 000201 N 1 cost 0,125,100
+    add: * 1.02.05            f.fact_ab           2 f 010201 N 2 cost 0,54,20
+    add: * 1.02.04            f.fact_ab           2 f 008201 2-1 cost 0,139,105
+    add: * 2.04.00            b                     f 800100 N 0 cost 0,96,60
+    add: * 2.04.02            b                     f 801101 N 1 cost 0,35,-1
+replace: * 2.04.00            b                     f 800100 N 0 cost 0,96,60
+   with: * 2.04.00            b._1                1 f 001241 N 1 cost 0,35,0
+subset cost adjustment 35,0 to 35,-1
+   skip: * 2.04.02            b._1                2 f 001241 N 2 cost 0,35,-1
+0 0.01.00            a._1                1 f 001241 N 1 cost 0,35,0
+1 0.01.02            a                     f 801101 N 1 cost 0,35,-1
+2 1.02.04            f                     f 004000 N 1 cost 250,53,43
+3 1.02.00            f                     f 000100 N 0 cost 0,196,180
+4 1.02.01            f.fact_ab           1 f 000201 N 1 cost 0,125,100
+5 1.02.05            f.fact_ab           2 f 010201 N 2 cost 0,54,20
+6 1.02.04            f.fact_ab           2 f 008201 2-1 cost 0,139,105
+7 2.04.00            b._1                1 f 001241 N 1 cost 0,35,0
+8 2.04.02            b                     f 801101 N 1 cost 0,35,-1
+---- begin solver.  (nRowEst=0, nQueryLoop=0)
+PrefixSearch mode=connected capacity=12
+New    0 cost=36 ,  0, 34 order=0
+New    3 cost=196,180,194 order=0
+New    7 cost=36 ,  0, 34 order=0
+PrefixCounts depth=1 considered=9 prereq=6 used=0 automatic=0 disconnected=0 costed=3 retained=3
+---- after round 0 ----
+ 0 cost=36  nrow=0   order=0
+ 7 cost=36  nrow=0   order=0
+ 3 cost=196 nrow=180 order=0
+New    03 cost=196,180,194 order=0
+Update 04 cost=125,100,123 order=0  was 03 cost=196,180,194 order=0
+DisconnectedPrune 07 depth=2 prefix=0x1 self=0x4 neighbors=0x2 reason=no_join_predicate
+Skip   30 cost=218,180,216 order=0   vs 04 cost=125,100,123 order=0
+Skip   31 cost=218,179,216 order=0   vs 04 cost=125,100,123 order=0
+New    37 cost=218,180,216 order=0
+Update 38 cost=218,179,216 order=0  was 37 cost=218,180,216 order=0
+DisconnectedPrune 70 depth=2 prefix=0x4 self=0x1 neighbors=0x2 reason=no_join_predicate
+Update 73 cost=196,180,194 order=0  was 38 cost=218,179,216 order=0
+Update 76 cost=139,105,137 order=0  was 73 cost=196,180,194 order=0
+PrefixCounts depth=2 considered=27 prereq=13 used=3 automatic=1 disconnected=2 costed=8 retained=2
+---- after round 1 ----
+ 04 cost=125 nrow=100 order=0
+ 76 cost=139 nrow=105 order=0
+New    047 cost=140,100,138 order=0
+Update 048 cost=140, 99,138 order=0  was 047 cost=140,100,138 order=0
+Skip   760 cost=149,105,147 order=0   vs 048 cost=140, 99,138 order=0
+Skip   761 cost=149,104,147 order=0   vs 048 cost=140, 99,138 order=0
+PrefixCounts depth=3 considered=18 prereq=5 used=9 automatic=0 disconnected=0 costed=4 retained=1
+---- after round 2 ----
+ 048 cost=140 nrow=99  order=0
+---- Solution cost=140, nRow=99
+0 0.01.00            a._1                1 f 001241 N 1 cost 0,35,0
+4 1.02.01            f.fact_ab           1 f 000201 N 1 cost 0,125,100
+8 2.04.02            b                     f 801101 N 1 cost 0,35,-1
+-> use Bloom-filter on loop 8 because there are ~1.0e+03 lookups into dim_b which has only ~2.6e+02 rows
+*** Optimizer Finished ***
+QUERY PLAN
+|--SEARCH a USING COVERING INDEX sqlite_autoindex_dim_a_1 (tag=?)
+|--SEARCH f USING INDEX fact_ab (a_id=?)
+|--BLOOM FILTER ON b (id=?)
+`--SEARCH b USING INTEGER PRIMARY KEY (rowid=?)

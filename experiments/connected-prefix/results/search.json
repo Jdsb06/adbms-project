@@ -1,0 +1,2815 @@
+{
+  "metadata": {
+    "captured_utc": "2026-11-22T01:03:03.765815+00:00",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "database_unchanged": true,
+    "trace_mask": "0x201c008e",
+    "where_c_sha256": "48c6eb3c1f87ba9a2ec52b1d937338c5a09976116794c552b9fd832cdad9d48c",
+    "binaries": {
+      "baseline": "e7782a0f989a25f9ce74476490c212a721c7b584428d3a4b4522af2eed4ad654",
+      "modified": "0c868b1d175750acababddba3a43d713428d45560cc34d008a114ffa0ef94362"
+    },
+    "databases": {
+      "tpch": "a5d73897df9754dc0b82488705450f674f67631703aefb8cf11baa5549379e4a",
+      "fact": "63bfc4f6038cf5443cc2d63950efe3a3f1f96c3b6e2cc86a0a1938a7352d0861"
+    }
+  },
+  "queries": {
+    "join3": {
+      "baseline": {
+        "counts": {
+          "considered": 49,
+          "prereq": 16,
+          "used": 13,
+          "automatic": 0,
+          "disconnected": 0,
+          "costed": 20,
+          "retained": 7
+        },
+        "event_counts": {
+          "New": 7,
+          "Update": 3,
+          "Skip": 10
+        },
+        "passes": [
+          {
+            "attempt": 1,
+            "capacity": 12,
+            "mode": "baseline",
+            "rounds": [
+              {
+                "depth": 1,
+                "considered": 7,
+                "prereq": 4,
+                "used": 0,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 3,
+                "retained": 3,
+                "retained_paths": [
+                  {
+                    "path": "0",
+                    "cost": 40,
+                    "rows": 3,
+                    "order": "0",
+                    "source_line": 28
+                  },
+                  {
+                    "path": "2",
+                    "cost": 62,
+                    "rows": 46,
+                    "order": "0",
+                    "source_line": 29
+                  },
+                  {
+                    "path": "5",
+                    "cost": 178,
+                    "rows": 172,
+                    "order": "0",
+                    "source_line": 30
+                  }
+                ],
+                "event_counts": {
+                  "New": 3
+                }
+              },
+              {
+                "depth": 2,
+                "considered": 21,
+                "prereq": 8,
+                "used": 3,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 10,
+                "retained": 3,
+                "retained_paths": [
+                  {
+                    "path": "04",
+                    "cost": 56,
+                    "rows": 26,
+                    "order": "0",
+                    "source_line": 43
+                  },
+                  {
+                    "path": "26",
+                    "cost": 177,
+                    "rows": 171,
+                    "order": "0",
+                    "source_line": 44
+                  },
+                  {
+                    "path": "05",
+                    "cost": 181,
+                    "rows": 175,
+                    "order": "0",
+                    "source_line": 45
+                  }
+                ],
+                "event_counts": {
+                  "New": 3,
+                  "Update": 2,
+                  "Skip": 5
+                }
+              },
+              {
+                "depth": 3,
+                "considered": 21,
+                "prereq": 4,
+                "used": 10,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 7,
+                "retained": 1,
+                "retained_paths": [
+                  {
+                    "path": "046",
+                    "cost": 157,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 55
+                  }
+                ],
+                "event_counts": {
+                  "New": 1,
+                  "Update": 1,
+                  "Skip": 5
+                }
+              }
+            ]
+          }
+        ],
+        "star_applied": false,
+        "solution": {
+          "cost": 157,
+          "rows": 151,
+          "source_line": 56,
+          "path": "046",
+          "order": [
+            "r",
+            "n",
+            "c"
+          ],
+          "access_methods": [
+            "r",
+            "n.idx_nation_regionkey",
+            "c.idx_customer_nationkey"
+          ]
+        },
+        "eqp": [
+          "|--SCAN r",
+          "|--SEARCH n USING INDEX idx_nation_regionkey (n_regionkey=?)",
+          "`--SEARCH c USING COVERING INDEX idx_customer_nationkey (c_nationkey=?)"
+        ]
+      },
+      "modified": {
+        "counts": {
+          "considered": 42,
+          "prereq": 14,
+          "used": 11,
+          "automatic": 0,
+          "disconnected": 2,
+          "costed": 15,
+          "retained": 6
+        },
+        "event_counts": {
+          "New": 6,
+          "Update": 3,
+          "DisconnectedPrune": 2,
+          "Skip": 6
+        },
+        "passes": [
+          {
+            "attempt": 1,
+            "capacity": 12,
+            "mode": "connected",
+            "rounds": [
+              {
+                "depth": 1,
+                "considered": 7,
+                "prereq": 4,
+                "used": 0,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 3,
+                "retained": 3,
+                "retained_paths": [
+                  {
+                    "path": "0",
+                    "cost": 40,
+                    "rows": 3,
+                    "order": "0",
+                    "source_line": 28
+                  },
+                  {
+                    "path": "2",
+                    "cost": 62,
+                    "rows": 46,
+                    "order": "0",
+                    "source_line": 29
+                  },
+                  {
+                    "path": "5",
+                    "cost": 178,
+                    "rows": 172,
+                    "order": "0",
+                    "source_line": 30
+                  }
+                ],
+                "event_counts": {
+                  "New": 3
+                }
+              },
+              {
+                "depth": 2,
+                "considered": 21,
+                "prereq": 8,
+                "used": 3,
+                "automatic": 0,
+                "disconnected": 2,
+                "costed": 8,
+                "retained": 2,
+                "retained_paths": [
+                  {
+                    "path": "04",
+                    "cost": 56,
+                    "rows": 26,
+                    "order": "0",
+                    "source_line": 43
+                  },
+                  {
+                    "path": "26",
+                    "cost": 177,
+                    "rows": 171,
+                    "order": "0",
+                    "source_line": 44
+                  }
+                ],
+                "event_counts": {
+                  "New": 2,
+                  "Update": 2,
+                  "DisconnectedPrune": 2,
+                  "Skip": 4
+                }
+              },
+              {
+                "depth": 3,
+                "considered": 14,
+                "prereq": 2,
+                "used": 8,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 4,
+                "retained": 1,
+                "retained_paths": [
+                  {
+                    "path": "046",
+                    "cost": 157,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 51
+                  }
+                ],
+                "event_counts": {
+                  "New": 1,
+                  "Update": 1,
+                  "Skip": 2
+                }
+              }
+            ]
+          }
+        ],
+        "star_applied": false,
+        "solution": {
+          "cost": 157,
+          "rows": 151,
+          "source_line": 52,
+          "path": "046",
+          "order": [
+            "r",
+            "n",
+            "c"
+          ],
+          "access_methods": [
+            "r",
+            "n.idx_nation_regionkey",
+            "c.idx_customer_nationkey"
+          ]
+        },
+        "eqp": [
+          "|--SCAN r",
+          "|--SEARCH n USING INDEX idx_nation_regionkey (n_regionkey=?)",
+          "`--SEARCH c USING COVERING INDEX idx_customer_nationkey (c_nationkey=?)"
+        ]
+      }
+    },
+    "q8_default": {
+      "baseline": {
+        "counts": {
+          "considered": 3575,
+          "prereq": 1498,
+          "used": 1254,
+          "automatic": 0,
+          "disconnected": 0,
+          "costed": 823,
+          "retained": 143
+        },
+        "event_counts": {
+          "New": 199,
+          "Update": 154,
+          "Skip": 470
+        },
+        "passes": [
+          {
+            "attempt": 1,
+            "capacity": 18,
+            "mode": "baseline",
+            "rounds": [
+              {
+                "depth": 1,
+                "considered": 25,
+                "prereq": 17,
+                "used": 0,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 8,
+                "retained": 8,
+                "retained_paths": [
+                  {
+                    "path": "n",
+                    "cost": 40,
+                    "rows": 3,
+                    "order": "0",
+                    "source_line": 87
+                  },
+                  {
+                    "path": "h",
+                    "cost": 52,
+                    "rows": 46,
+                    "order": "0",
+                    "source_line": 88
+                  },
+                  {
+                    "path": "l",
+                    "cost": 62,
+                    "rows": 46,
+                    "order": "0",
+                    "source_line": 89
+                  },
+                  {
+                    "path": "0",
+                    "cost": 114,
+                    "rows": 103,
+                    "order": "0",
+                    "source_line": 90
+                  },
+                  {
+                    "path": "a",
+                    "cost": 167,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 91
+                  },
+                  {
+                    "path": "d",
+                    "cost": 178,
+                    "rows": 172,
+                    "order": "0",
+                    "source_line": 92
+                  },
+                  {
+                    "path": "6",
+                    "cost": 241,
+                    "rows": 225,
+                    "order": "0",
+                    "source_line": 93
+                  },
+                  {
+                    "path": "2",
+                    "cost": 242,
+                    "rows": 132,
+                    "order": "0",
+                    "source_line": 94
+                  }
+                ],
+                "event_counts": {
+                  "New": 8
+                }
+              },
+              {
+                "depth": 2,
+                "considered": 200,
+                "prereq": 122,
+                "used": 8,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 70,
+                "retained": 18,
+                "retained_paths": [
+                  {
+                    "path": "nj",
+                    "cost": 49,
+                    "rows": 26,
+                    "order": "0",
+                    "source_line": 167
+                  },
+                  {
+                    "path": "nl",
+                    "cost": 67,
+                    "rows": 49,
+                    "order": "0",
+                    "source_line": 168
+                  },
+                  {
+                    "path": "lh",
+                    "cost": 99,
+                    "rows": 92,
+                    "order": "0",
+                    "source_line": 169
+                  },
+                  {
+                    "path": "n0",
+                    "cost": 117,
+                    "rows": 106,
+                    "order": "0",
+                    "source_line": 170
+                  },
+                  {
+                    "path": "l4",
+                    "cost": 138,
+                    "rows": 132,
+                    "order": "0",
+                    "source_line": 171
+                  },
+                  {
+                    "path": "0h",
+                    "cost": 156,
+                    "rows": 149,
+                    "order": "0",
+                    "source_line": 172
+                  },
+                  {
+                    "path": "l0",
+                    "cost": 160,
+                    "rows": 149,
+                    "order": "0",
+                    "source_line": 173
+                  },
+                  {
+                    "path": "na",
+                    "cost": 170,
+                    "rows": 148,
+                    "order": "0",
+                    "source_line": 174
+                  },
+                  {
+                    "path": "08",
+                    "cost": 177,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 175
+                  },
+                  {
+                    "path": "hf",
+                    "cost": 177,
+                    "rows": 171,
+                    "order": "0",
+                    "source_line": 176
+                  },
+                  {
+                    "path": "nd",
+                    "cost": 181,
+                    "rows": 175,
+                    "order": "0",
+                    "source_line": 177
+                  },
+                  {
+                    "path": "ae",
+                    "cost": 191,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 178
+                  },
+                  {
+                    "path": "ah",
+                    "cost": 198,
+                    "rows": 191,
+                    "order": "0",
+                    "source_line": 179
+                  },
+                  {
+                    "path": "a9",
+                    "cost": 202,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 180
+                  },
+                  {
+                    "path": "al",
+                    "cost": 208,
+                    "rows": 191,
+                    "order": "0",
+                    "source_line": 181
+                  },
+                  {
+                    "path": "ld",
+                    "cost": 224,
+                    "rows": 218,
+                    "order": "0",
+                    "source_line": 182
+                  },
+                  {
+                    "path": "2h",
+                    "cost": 240,
+                    "rows": 178,
+                    "order": "0",
+                    "source_line": 183
+                  },
+                  {
+                    "path": "2n",
+                    "cost": 240,
+                    "rows": 135,
+                    "order": "0",
+                    "source_line": 184
+                  }
+                ],
+                "event_counts": {
+                  "New": 28,
+                  "Update": 21,
+                  "Skip": 21
+                }
+              },
+              {
+                "depth": 3,
+                "considered": 450,
+                "prereq": 246,
+                "used": 48,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 156,
+                "retained": 18,
+                "retained_paths": [
+                  {
+                    "path": "nlj",
+                    "cost": 88,
+                    "rows": 72,
+                    "order": "0",
+                    "source_line": 343
+                  },
+                  {
+                    "path": "nj0",
+                    "cost": 140,
+                    "rows": 129,
+                    "order": "0",
+                    "source_line": 344
+                  },
+                  {
+                    "path": "nl4",
+                    "cost": 141,
+                    "rows": 135,
+                    "order": "0",
+                    "source_line": 345
+                  },
+                  {
+                    "path": "njf",
+                    "cost": 157,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 346
+                  },
+                  {
+                    "path": "nl0",
+                    "cost": 163,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 347
+                  },
+                  {
+                    "path": "n08",
+                    "cost": 180,
+                    "rows": 155,
+                    "order": "0",
+                    "source_line": 348
+                  },
+                  {
+                    "path": "lh4",
+                    "cost": 184,
+                    "rows": 178,
+                    "order": "0",
+                    "source_line": 349
+                  },
+                  {
+                    "path": "naj",
+                    "cost": 188,
+                    "rows": 171,
+                    "order": "0",
+                    "source_line": 350
+                  },
+                  {
+                    "path": "aei",
+                    "cost": 193,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 351
+                  },
+                  {
+                    "path": "nae",
+                    "cost": 194,
+                    "rows": 148,
+                    "order": "0",
+                    "source_line": 352
+                  },
+                  {
+                    "path": "083",
+                    "cost": 196,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 353
+                  },
+                  {
+                    "path": "08b",
+                    "cost": 200,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 354
+                  },
+                  {
+                    "path": "l0h",
+                    "cost": 202,
+                    "rows": 195,
+                    "order": "0",
+                    "source_line": 355
+                  },
+                  {
+                    "path": "na9",
+                    "cost": 205,
+                    "rows": 171,
+                    "order": "0",
+                    "source_line": 356
+                  },
+                  {
+                    "path": "08h",
+                    "cost": 206,
+                    "rows": 198,
+                    "order": "0",
+                    "source_line": 357
+                  },
+                  {
+                    "path": "ae9",
+                    "cost": 206,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 358
+                  },
+                  {
+                    "path": "ael",
+                    "cost": 211,
+                    "rows": 191,
+                    "order": "0",
+                    "source_line": 359
+                  },
+                  {
+                    "path": "nal",
+                    "cost": 211,
+                    "rows": 194,
+                    "order": "0",
+                    "source_line": 360
+                  }
+                ],
+                "event_counts": {
+                  "New": 32,
+                  "Update": 22,
+                  "Skip": 102
+                }
+              },
+              {
+                "depth": 4,
+                "considered": 450,
+                "prereq": 212,
+                "used": 96,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 142,
+                "retained": 18,
+                "retained_paths": [
+                  {
+                    "path": "nlj4",
+                    "cost": 164,
+                    "rows": 158,
+                    "order": "0",
+                    "source_line": 505
+                  },
+                  {
+                    "path": "nlj0",
+                    "cost": 186,
+                    "rows": 175,
+                    "order": "0",
+                    "source_line": 506
+                  },
+                  {
+                    "path": "aeio",
+                    "cost": 194,
+                    "rows": 144,
+                    "order": "0",
+                    "source_line": 507
+                  },
+                  {
+                    "path": "n08j",
+                    "cost": 196,
+                    "rows": 178,
+                    "order": "0",
+                    "source_line": 508
+                  },
+                  {
+                    "path": "083m",
+                    "cost": 199,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 509
+                  },
+                  {
+                    "path": "n083",
+                    "cost": 199,
+                    "rows": 155,
+                    "order": "0",
+                    "source_line": 510
+                  },
+                  {
+                    "path": "n08b",
+                    "cost": 203,
+                    "rows": 154,
+                    "order": "0",
+                    "source_line": 511
+                  },
+                  {
+                    "path": "nljf",
+                    "cost": 203,
+                    "rows": 197,
+                    "order": "0",
+                    "source_line": 512
+                  },
+                  {
+                    "path": "08b3",
+                    "cost": 205,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 513
+                  },
+                  {
+                    "path": "08be",
+                    "cost": 206,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 514
+                  },
+                  {
+                    "path": "aei9",
+                    "cost": 207,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 515
+                  },
+                  {
+                    "path": "nae9",
+                    "cost": 209,
+                    "rows": 171,
+                    "order": "0",
+                    "source_line": 516
+                  },
+                  {
+                    "path": "083h",
+                    "cost": 210,
+                    "rows": 198,
+                    "order": "0",
+                    "source_line": 517
+                  },
+                  {
+                    "path": "08bh",
+                    "cost": 211,
+                    "rows": 197,
+                    "order": "0",
+                    "source_line": 518
+                  },
+                  {
+                    "path": "aeil",
+                    "cost": 211,
+                    "rows": 191,
+                    "order": "0",
+                    "source_line": 519
+                  },
+                  {
+                    "path": "nael",
+                    "cost": 214,
+                    "rows": 194,
+                    "order": "0",
+                    "source_line": 520
+                  },
+                  {
+                    "path": "na9j",
+                    "cost": 215,
+                    "rows": 194,
+                    "order": "0",
+                    "source_line": 521
+                  },
+                  {
+                    "path": "ae93",
+                    "cost": 216,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 522
+                  }
+                ],
+                "event_counts": {
+                  "New": 38,
+                  "Update": 26,
+                  "Skip": 78
+                }
+              },
+              {
+                "depth": 5,
+                "considered": 450,
+                "prereq": 165,
+                "used": 158,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 127,
+                "retained": 18,
+                "retained_paths": [
+                  {
+                    "path": "n083m",
+                    "cost": 202,
+                    "rows": 155,
+                    "order": "0",
+                    "source_line": 652
+                  },
+                  {
+                    "path": "n083j",
+                    "cost": 204,
+                    "rows": 178,
+                    "order": "0",
+                    "source_line": 653
+                  },
+                  {
+                    "path": "08b3m",
+                    "cost": 206,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 654
+                  },
+                  {
+                    "path": "08bei",
+                    "cost": 207,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 655
+                  },
+                  {
+                    "path": "n08bj",
+                    "cost": 207,
+                    "rows": 177,
+                    "order": "0",
+                    "source_line": 656
+                  },
+                  {
+                    "path": "aeio9",
+                    "cost": 207,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 657
+                  },
+                  {
+                    "path": "n08b3",
+                    "cost": 208,
+                    "rows": 154,
+                    "order": "0",
+                    "source_line": 658
+                  },
+                  {
+                    "path": "08be3",
+                    "cost": 209,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 659
+                  },
+                  {
+                    "path": "08ben",
+                    "cost": 209,
+                    "rows": 154,
+                    "order": "0",
+                    "source_line": 660
+                  },
+                  {
+                    "path": "aeiol",
+                    "cost": 211,
+                    "rows": 190,
+                    "order": "0",
+                    "source_line": 661
+                  },
+                  {
+                    "path": "083mh",
+                    "cost": 211,
+                    "rows": 198,
+                    "order": "0",
+                    "source_line": 662
+                  },
+                  {
+                    "path": "08b3h",
+                    "cost": 213,
+                    "rows": 197,
+                    "order": "0",
+                    "source_line": 663
+                  },
+                  {
+                    "path": "aei93",
+                    "cost": 217,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 664
+                  },
+                  {
+                    "path": "ae93m",
+                    "cost": 218,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 665
+                  },
+                  {
+                    "path": "08bel",
+                    "cost": 219,
+                    "rows": 197,
+                    "order": "0",
+                    "source_line": 666
+                  },
+                  {
+                    "path": "nae93",
+                    "cost": 219,
+                    "rows": 171,
+                    "order": "0",
+                    "source_line": 667
+                  },
+                  {
+                    "path": "n08bl",
+                    "cost": 220,
+                    "rows": 200,
+                    "order": "0",
+                    "source_line": 668
+                  },
+                  {
+                    "path": "aei9l",
+                    "cost": 232,
+                    "rows": 214,
+                    "order": "0",
+                    "source_line": 669
+                  }
+                ],
+                "event_counts": {
+                  "New": 30,
+                  "Update": 28,
+                  "Skip": 69
+                }
+              },
+              {
+                "depth": 6,
+                "considered": 450,
+                "prereq": 120,
+                "used": 219,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 111,
+                "retained": 18,
+                "retained_paths": [
+                  {
+                    "path": "n083mj",
+                    "cost": 206,
+                    "rows": 178,
+                    "order": "0",
+                    "source_line": 783
+                  },
+                  {
+                    "path": "08beio",
+                    "cost": 207,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 784
+                  },
+                  {
+                    "path": "08be3i",
+                    "cost": 209,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 785
+                  },
+                  {
+                    "path": "08be3m",
+                    "cost": 209,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 786
+                  },
+                  {
+                    "path": "n08b3m",
+                    "cost": 209,
+                    "rows": 154,
+                    "order": "0",
+                    "source_line": 787
+                  },
+                  {
+                    "path": "n08b3j",
+                    "cost": 210,
+                    "rows": 177,
+                    "order": "0",
+                    "source_line": 788
+                  },
+                  {
+                    "path": "08be3n",
+                    "cost": 211,
+                    "rows": 154,
+                    "order": "0",
+                    "source_line": 789
+                  },
+                  {
+                    "path": "08b3mh",
+                    "cost": 214,
+                    "rows": 197,
+                    "order": "0",
+                    "source_line": 790
+                  },
+                  {
+                    "path": "aeio93",
+                    "cost": 216,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 791
+                  },
+                  {
+                    "path": "aei93m",
+                    "cost": 219,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 792
+                  },
+                  {
+                    "path": "08beil",
+                    "cost": 220,
+                    "rows": 197,
+                    "order": "0",
+                    "source_line": 793
+                  },
+                  {
+                    "path": "nae93m",
+                    "cost": 221,
+                    "rows": 171,
+                    "order": "0",
+                    "source_line": 794
+                  },
+                  {
+                    "path": "08benl",
+                    "cost": 222,
+                    "rows": 200,
+                    "order": "0",
+                    "source_line": 795
+                  },
+                  {
+                    "path": "aeio9l",
+                    "cost": 232,
+                    "rows": 213,
+                    "order": "0",
+                    "source_line": 796
+                  },
+                  {
+                    "path": "n08bjl",
+                    "cost": 240,
+                    "rows": 223,
+                    "order": "0",
+                    "source_line": 797
+                  },
+                  {
+                    "path": "aeiol4",
+                    "cost": 282,
+                    "rows": 276,
+                    "order": "0",
+                    "source_line": 798
+                  },
+                  {
+                    "path": "aeiol0",
+                    "cost": 304,
+                    "rows": 293,
+                    "order": "0",
+                    "source_line": 799
+                  },
+                  {
+                    "path": "n083jf",
+                    "cost": 309,
+                    "rows": 303,
+                    "order": "0",
+                    "source_line": 800
+                  }
+                ],
+                "event_counts": {
+                  "New": 18,
+                  "Update": 29,
+                  "Skip": 64
+                }
+              },
+              {
+                "depth": 7,
+                "considered": 450,
+                "prereq": 82,
+                "used": 276,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 92,
+                "retained": 8,
+                "retained_paths": [
+                  {
+                    "path": "08be3io",
+                    "cost": 208,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 895
+                  },
+                  {
+                    "path": "08be3im",
+                    "cost": 209,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 896
+                  },
+                  {
+                    "path": "08be3mn",
+                    "cost": 211,
+                    "rows": 154,
+                    "order": "0",
+                    "source_line": 897
+                  },
+                  {
+                    "path": "n08b3mj",
+                    "cost": 211,
+                    "rows": 177,
+                    "order": "0",
+                    "source_line": 898
+                  },
+                  {
+                    "path": "aeio93m",
+                    "cost": 218,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 899
+                  },
+                  {
+                    "path": "08beiol",
+                    "cost": 219,
+                    "rows": 196,
+                    "order": "0",
+                    "source_line": 900
+                  },
+                  {
+                    "path": "n083mjf",
+                    "cost": 309,
+                    "rows": 303,
+                    "order": "0",
+                    "source_line": 901
+                  },
+                  {
+                    "path": "aeiol04",
+                    "cost": 385,
+                    "rows": 379,
+                    "order": "0",
+                    "source_line": 902
+                  }
+                ],
+                "event_counts": {
+                  "New": 8,
+                  "Update": 11,
+                  "Skip": 73
+                }
+              },
+              {
+                "depth": 8,
+                "considered": 200,
+                "prereq": 20,
+                "used": 155,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 25,
+                "retained": 1,
+                "retained_paths": [
+                  {
+                    "path": "08be3imo",
+                    "cost": 208,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 930
+                  }
+                ],
+                "event_counts": {
+                  "New": 1,
+                  "Update": 1,
+                  "Skip": 23
+                }
+              }
+            ]
+          },
+          {
+            "attempt": 2,
+            "capacity": 18,
+            "mode": "baseline",
+            "rounds": [
+              {
+                "depth": 1,
+                "considered": 25,
+                "prereq": 23,
+                "used": 0,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 2,
+                "retained": 2,
+                "retained_paths": [
+                  {
+                    "path": "0",
+                    "cost": 203,
+                    "rows": 103,
+                    "order": "0",
+                    "source_line": 946
+                  },
+                  {
+                    "path": "a",
+                    "cost": 204,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 947
+                  }
+                ],
+                "event_counts": {
+                  "New": 2
+                }
+              },
+              {
+                "depth": 2,
+                "considered": 50,
+                "prereq": 43,
+                "used": 2,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 5,
+                "retained": 4,
+                "retained_paths": [
+                  {
+                    "path": "08",
+                    "cost": 206,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 960
+                  },
+                  {
+                    "path": "ae",
+                    "cost": 209,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 961
+                  },
+                  {
+                    "path": "a9",
+                    "cost": 214,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 962
+                  },
+                  {
+                    "path": "a0",
+                    "cost": 262,
+                    "rows": 248,
+                    "order": "0",
+                    "source_line": 963
+                  }
+                ],
+                "event_counts": {
+                  "New": 4,
+                  "Update": 1
+                }
+              },
+              {
+                "depth": 3,
+                "considered": 100,
+                "prereq": 76,
+                "used": 11,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 13,
+                "retained": 6,
+                "retained_paths": [
+                  {
+                    "path": "083",
+                    "cost": 211,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 992
+                  },
+                  {
+                    "path": "aei",
+                    "cost": 211,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 993
+                  },
+                  {
+                    "path": "08b",
+                    "cost": 213,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 994
+                  },
+                  {
+                    "path": "ae9",
+                    "cost": 217,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 995
+                  },
+                  {
+                    "path": "a93",
+                    "cost": 222,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 996
+                  },
+                  {
+                    "path": "ae0",
+                    "cost": 262,
+                    "rows": 248,
+                    "order": "0",
+                    "source_line": 997
+                  }
+                ],
+                "event_counts": {
+                  "New": 6,
+                  "Update": 3,
+                  "Skip": 4
+                }
+              },
+              {
+                "depth": 4,
+                "considered": 150,
+                "prereq": 100,
+                "used": 31,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 19,
+                "retained": 8,
+                "retained_paths": [
+                  {
+                    "path": "aeio",
+                    "cost": 212,
+                    "rows": 144,
+                    "order": "0",
+                    "source_line": 1038
+                  },
+                  {
+                    "path": "083m",
+                    "cost": 213,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 1039
+                  },
+                  {
+                    "path": "08b3",
+                    "cost": 216,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 1040
+                  },
+                  {
+                    "path": "08be",
+                    "cost": 217,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 1041
+                  },
+                  {
+                    "path": "aei9",
+                    "cost": 218,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 1042
+                  },
+                  {
+                    "path": "ae93",
+                    "cost": 225,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 1043
+                  },
+                  {
+                    "path": "a93m",
+                    "cost": 225,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 1044
+                  },
+                  {
+                    "path": "aei0",
+                    "cost": 262,
+                    "rows": 248,
+                    "order": "0",
+                    "source_line": 1045
+                  }
+                ],
+                "event_counts": {
+                  "New": 8,
+                  "Update": 5,
+                  "Skip": 6
+                }
+              },
+              {
+                "depth": 5,
+                "considered": 200,
+                "prereq": 115,
+                "used": 63,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 22,
+                "retained": 7,
+                "retained_paths": [
+                  {
+                    "path": "08b3m",
+                    "cost": 218,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 1092
+                  },
+                  {
+                    "path": "08bei",
+                    "cost": 218,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 1093
+                  },
+                  {
+                    "path": "aeio9",
+                    "cost": 218,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 1094
+                  },
+                  {
+                    "path": "08b3e",
+                    "cost": 220,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 1095
+                  },
+                  {
+                    "path": "aei93",
+                    "cost": 225,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 1096
+                  },
+                  {
+                    "path": "ae93m",
+                    "cost": 227,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 1097
+                  },
+                  {
+                    "path": "aeio0",
+                    "cost": 261,
+                    "rows": 247,
+                    "order": "0",
+                    "source_line": 1098
+                  }
+                ],
+                "event_counts": {
+                  "New": 7,
+                  "Skip": 12,
+                  "Update": 3
+                }
+              },
+              {
+                "depth": 6,
+                "considered": 175,
+                "prereq": 85,
+                "used": 73,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 17,
+                "retained": 5,
+                "retained_paths": [
+                  {
+                    "path": "08beio",
+                    "cost": 219,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 1135
+                  },
+                  {
+                    "path": "08b3ei",
+                    "cost": 221,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 1136
+                  },
+                  {
+                    "path": "08b3em",
+                    "cost": 221,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 1137
+                  },
+                  {
+                    "path": "aeio93",
+                    "cost": 225,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 1138
+                  },
+                  {
+                    "path": "aei93m",
+                    "cost": 227,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 1139
+                  }
+                ],
+                "event_counts": {
+                  "New": 5,
+                  "Skip": 11,
+                  "Update": 1
+                }
+              },
+              {
+                "depth": 7,
+                "considered": 125,
+                "prereq": 49,
+                "used": 66,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 10,
+                "retained": 3,
+                "retained_paths": [
+                  {
+                    "path": "08beio3",
+                    "cost": 221,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 1162
+                  },
+                  {
+                    "path": "08b3eim",
+                    "cost": 222,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 1163
+                  },
+                  {
+                    "path": "aeio93m",
+                    "cost": 227,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 1164
+                  }
+                ],
+                "event_counts": {
+                  "New": 3,
+                  "Skip": 5,
+                  "Update": 2
+                }
+              },
+              {
+                "depth": 8,
+                "considered": 75,
+                "prereq": 23,
+                "used": 48,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 4,
+                "retained": 1,
+                "retained_paths": [
+                  {
+                    "path": "08beio3m",
+                    "cost": 222,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 1175
+                  }
+                ],
+                "event_counts": {
+                  "New": 1,
+                  "Update": 1,
+                  "Skip": 2
+                }
+              }
+            ]
+          }
+        ],
+        "star_applied": true,
+        "solution": {
+          "cost": 222,
+          "rows": 150,
+          "source_line": 1176,
+          "path": "08beio3m",
+          "order": [
+            "part",
+            "lineitem",
+            "orders",
+            "customer",
+            "n1",
+            "region",
+            "supplier",
+            "n2"
+          ],
+          "access_methods": [
+            "part.idx_part_type",
+            "lineitem.idx_lineitem_partkey",
+            "orders",
+            "customer",
+            "n1",
+            "region",
+            "supplier",
+            "n2"
+          ]
+        },
+        "eqp": [
+          "|--SEARCH part USING COVERING INDEX idx_part_type (p_type=?)",
+          "|--SEARCH lineitem USING INDEX idx_lineitem_partkey (l_partkey=?)",
+          "|--SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)",
+          "|--SEARCH customer USING INTEGER PRIMARY KEY (rowid=?)",
+          "|--SEARCH n1 USING INTEGER PRIMARY KEY (rowid=?)",
+          "|--BLOOM FILTER ON region (r_regionkey=?)",
+          "|--SEARCH region USING INTEGER PRIMARY KEY (rowid=?)",
+          "|--SEARCH supplier USING INTEGER PRIMARY KEY (rowid=?)",
+          "|--SEARCH n2 USING INTEGER PRIMARY KEY (rowid=?)",
+          "`--USE TEMP B-TREE FOR GROUP BY"
+        ]
+      },
+      "modified": {
+        "counts": {
+          "considered": 1900,
+          "prereq": 869,
+          "used": 670,
+          "automatic": 0,
+          "disconnected": 117,
+          "costed": 244,
+          "retained": 76
+        },
+        "event_counts": {
+          "New": 76,
+          "DisconnectedPrune": 117,
+          "Update": 64,
+          "Skip": 104
+        },
+        "passes": [
+          {
+            "attempt": 1,
+            "capacity": 18,
+            "mode": "connected",
+            "rounds": [
+              {
+                "depth": 1,
+                "considered": 25,
+                "prereq": 17,
+                "used": 0,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 8,
+                "retained": 8,
+                "retained_paths": [
+                  {
+                    "path": "n",
+                    "cost": 40,
+                    "rows": 3,
+                    "order": "0",
+                    "source_line": 87
+                  },
+                  {
+                    "path": "h",
+                    "cost": 52,
+                    "rows": 46,
+                    "order": "0",
+                    "source_line": 88
+                  },
+                  {
+                    "path": "l",
+                    "cost": 62,
+                    "rows": 46,
+                    "order": "0",
+                    "source_line": 89
+                  },
+                  {
+                    "path": "0",
+                    "cost": 114,
+                    "rows": 103,
+                    "order": "0",
+                    "source_line": 90
+                  },
+                  {
+                    "path": "a",
+                    "cost": 167,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 91
+                  },
+                  {
+                    "path": "d",
+                    "cost": 178,
+                    "rows": 172,
+                    "order": "0",
+                    "source_line": 92
+                  },
+                  {
+                    "path": "6",
+                    "cost": 241,
+                    "rows": 225,
+                    "order": "0",
+                    "source_line": 93
+                  },
+                  {
+                    "path": "2",
+                    "cost": 242,
+                    "rows": 132,
+                    "order": "0",
+                    "source_line": 94
+                  }
+                ],
+                "event_counts": {
+                  "New": 8
+                }
+              },
+              {
+                "depth": 2,
+                "considered": 200,
+                "prereq": 122,
+                "used": 8,
+                "automatic": 0,
+                "disconnected": 42,
+                "costed": 28,
+                "retained": 7,
+                "retained_paths": [
+                  {
+                    "path": "nj",
+                    "cost": 49,
+                    "rows": 26,
+                    "order": "0",
+                    "source_line": 167
+                  },
+                  {
+                    "path": "l4",
+                    "cost": 138,
+                    "rows": 132,
+                    "order": "0",
+                    "source_line": 168
+                  },
+                  {
+                    "path": "08",
+                    "cost": 177,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 169
+                  },
+                  {
+                    "path": "hf",
+                    "cost": 177,
+                    "rows": 171,
+                    "order": "0",
+                    "source_line": 170
+                  },
+                  {
+                    "path": "ae",
+                    "cost": 191,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 171
+                  },
+                  {
+                    "path": "a9",
+                    "cost": 202,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 172
+                  },
+                  {
+                    "path": "27",
+                    "cost": 253,
+                    "rows": 224,
+                    "order": "0",
+                    "source_line": 173
+                  }
+                ],
+                "event_counts": {
+                  "DisconnectedPrune": 42,
+                  "New": 7,
+                  "Update": 12,
+                  "Skip": 9
+                }
+              },
+              {
+                "depth": 3,
+                "considered": 175,
+                "prereq": 91,
+                "used": 28,
+                "automatic": 0,
+                "disconnected": 28,
+                "costed": 28,
+                "retained": 7,
+                "retained_paths": [
+                  {
+                    "path": "njf",
+                    "cost": 157,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 232
+                  },
+                  {
+                    "path": "aei",
+                    "cost": 193,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 233
+                  },
+                  {
+                    "path": "083",
+                    "cost": 196,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 234
+                  },
+                  {
+                    "path": "08b",
+                    "cost": 200,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 235
+                  },
+                  {
+                    "path": "ae9",
+                    "cost": 206,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 236
+                  },
+                  {
+                    "path": "a93",
+                    "cost": 215,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 237
+                  },
+                  {
+                    "path": "l47",
+                    "cost": 246,
+                    "rows": 224,
+                    "order": "0",
+                    "source_line": 238
+                  }
+                ],
+                "event_counts": {
+                  "New": 7,
+                  "Update": 11,
+                  "DisconnectedPrune": 28,
+                  "Skip": 10
+                }
+              },
+              {
+                "depth": 4,
+                "considered": 175,
+                "prereq": 73,
+                "used": 52,
+                "automatic": 0,
+                "disconnected": 20,
+                "costed": 30,
+                "retained": 7,
+                "retained_paths": [
+                  {
+                    "path": "aeio",
+                    "cost": 194,
+                    "rows": 144,
+                    "order": "0",
+                    "source_line": 291
+                  },
+                  {
+                    "path": "083m",
+                    "cost": 199,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 292
+                  },
+                  {
+                    "path": "08b3",
+                    "cost": 205,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 293
+                  },
+                  {
+                    "path": "08be",
+                    "cost": 206,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 294
+                  },
+                  {
+                    "path": "aei9",
+                    "cost": 207,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 295
+                  },
+                  {
+                    "path": "ae93",
+                    "cost": 216,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 296
+                  },
+                  {
+                    "path": "a93m",
+                    "cost": 217,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 297
+                  }
+                ],
+                "event_counts": {
+                  "New": 7,
+                  "Update": 10,
+                  "DisconnectedPrune": 20,
+                  "Skip": 13
+                }
+              },
+              {
+                "depth": 5,
+                "considered": 175,
+                "prereq": 58,
+                "used": 75,
+                "automatic": 0,
+                "disconnected": 14,
+                "costed": 28,
+                "retained": 6,
+                "retained_paths": [
+                  {
+                    "path": "08b3m",
+                    "cost": 206,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 342
+                  },
+                  {
+                    "path": "08bei",
+                    "cost": 207,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 343
+                  },
+                  {
+                    "path": "aeio9",
+                    "cost": 207,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 344
+                  },
+                  {
+                    "path": "08b3e",
+                    "cost": 209,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 345
+                  },
+                  {
+                    "path": "aei93",
+                    "cost": 217,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 346
+                  },
+                  {
+                    "path": "ae93m",
+                    "cost": 218,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 347
+                  }
+                ],
+                "event_counts": {
+                  "New": 6,
+                  "Update": 8,
+                  "DisconnectedPrune": 14,
+                  "Skip": 14
+                }
+              },
+              {
+                "depth": 6,
+                "considered": 150,
+                "prereq": 36,
+                "used": 84,
+                "automatic": 0,
+                "disconnected": 6,
+                "costed": 24,
+                "retained": 5,
+                "retained_paths": [
+                  {
+                    "path": "08beio",
+                    "cost": 207,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 380
+                  },
+                  {
+                    "path": "08b3ei",
+                    "cost": 209,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 381
+                  },
+                  {
+                    "path": "08b3em",
+                    "cost": 209,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 382
+                  },
+                  {
+                    "path": "aeio93",
+                    "cost": 216,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 383
+                  },
+                  {
+                    "path": "aei93m",
+                    "cost": 219,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 384
+                  }
+                ],
+                "event_counts": {
+                  "New": 5,
+                  "Update": 6,
+                  "DisconnectedPrune": 6,
+                  "Skip": 13
+                }
+              },
+              {
+                "depth": 7,
+                "considered": 125,
+                "prereq": 19,
+                "used": 88,
+                "automatic": 0,
+                "disconnected": 2,
+                "costed": 16,
+                "retained": 3,
+                "retained_paths": [
+                  {
+                    "path": "08b3eio",
+                    "cost": 208,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 405
+                  },
+                  {
+                    "path": "08b3eim",
+                    "cost": 209,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 406
+                  },
+                  {
+                    "path": "aeio93m",
+                    "cost": 218,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 407
+                  }
+                ],
+                "event_counts": {
+                  "New": 3,
+                  "Update": 4,
+                  "Skip": 9,
+                  "DisconnectedPrune": 2
+                }
+              },
+              {
+                "depth": 8,
+                "considered": 75,
+                "prereq": 5,
+                "used": 64,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 6,
+                "retained": 1,
+                "retained_paths": [
+                  {
+                    "path": "08b3eimo",
+                    "cost": 208,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 416
+                  }
+                ],
+                "event_counts": {
+                  "New": 1,
+                  "Update": 1,
+                  "Skip": 4
+                }
+              }
+            ]
+          },
+          {
+            "attempt": 2,
+            "capacity": 18,
+            "mode": "connected",
+            "rounds": [
+              {
+                "depth": 1,
+                "considered": 25,
+                "prereq": 23,
+                "used": 0,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 2,
+                "retained": 2,
+                "retained_paths": [
+                  {
+                    "path": "0",
+                    "cost": 203,
+                    "rows": 103,
+                    "order": "0",
+                    "source_line": 432
+                  },
+                  {
+                    "path": "a",
+                    "cost": 204,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 433
+                  }
+                ],
+                "event_counts": {
+                  "New": 2
+                }
+              },
+              {
+                "depth": 2,
+                "considered": 50,
+                "prereq": 43,
+                "used": 2,
+                "automatic": 0,
+                "disconnected": 2,
+                "costed": 3,
+                "retained": 3,
+                "retained_paths": [
+                  {
+                    "path": "08",
+                    "cost": 206,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 444
+                  },
+                  {
+                    "path": "ae",
+                    "cost": 209,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 445
+                  },
+                  {
+                    "path": "a9",
+                    "cost": 214,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 446
+                  }
+                ],
+                "event_counts": {
+                  "New": 3,
+                  "DisconnectedPrune": 2
+                }
+              },
+              {
+                "depth": 3,
+                "considered": 75,
+                "prereq": 56,
+                "used": 9,
+                "automatic": 0,
+                "disconnected": 1,
+                "costed": 9,
+                "retained": 5,
+                "retained_paths": [
+                  {
+                    "path": "083",
+                    "cost": 211,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 468
+                  },
+                  {
+                    "path": "aei",
+                    "cost": 211,
+                    "rows": 145,
+                    "order": "0",
+                    "source_line": 469
+                  },
+                  {
+                    "path": "08b",
+                    "cost": 213,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 470
+                  },
+                  {
+                    "path": "ae9",
+                    "cost": 217,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 471
+                  },
+                  {
+                    "path": "a93",
+                    "cost": 222,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 472
+                  }
+                ],
+                "event_counts": {
+                  "New": 5,
+                  "Update": 2,
+                  "Skip": 2,
+                  "DisconnectedPrune": 1
+                }
+              },
+              {
+                "depth": 4,
+                "considered": 125,
+                "prereq": 82,
+                "used": 27,
+                "automatic": 0,
+                "disconnected": 1,
+                "costed": 15,
+                "retained": 7,
+                "retained_paths": [
+                  {
+                    "path": "aeio",
+                    "cost": 212,
+                    "rows": 144,
+                    "order": "0",
+                    "source_line": 506
+                  },
+                  {
+                    "path": "083m",
+                    "cost": 213,
+                    "rows": 152,
+                    "order": "0",
+                    "source_line": 507
+                  },
+                  {
+                    "path": "08b3",
+                    "cost": 216,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 508
+                  },
+                  {
+                    "path": "08be",
+                    "cost": 217,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 509
+                  },
+                  {
+                    "path": "aei9",
+                    "cost": 218,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 510
+                  },
+                  {
+                    "path": "ae93",
+                    "cost": 225,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 511
+                  },
+                  {
+                    "path": "a93m",
+                    "cost": 225,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 512
+                  }
+                ],
+                "event_counts": {
+                  "New": 7,
+                  "Update": 4,
+                  "Skip": 4,
+                  "DisconnectedPrune": 1
+                }
+              },
+              {
+                "depth": 5,
+                "considered": 175,
+                "prereq": 100,
+                "used": 56,
+                "automatic": 0,
+                "disconnected": 1,
+                "costed": 18,
+                "retained": 6,
+                "retained_paths": [
+                  {
+                    "path": "08b3m",
+                    "cost": 218,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 552
+                  },
+                  {
+                    "path": "08bei",
+                    "cost": 218,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 553
+                  },
+                  {
+                    "path": "aeio9",
+                    "cost": 218,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 554
+                  },
+                  {
+                    "path": "08b3e",
+                    "cost": 220,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 555
+                  },
+                  {
+                    "path": "aei93",
+                    "cost": 225,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 556
+                  },
+                  {
+                    "path": "ae93m",
+                    "cost": 227,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 557
+                  }
+                ],
+                "event_counts": {
+                  "New": 6,
+                  "Skip": 10,
+                  "Update": 2,
+                  "DisconnectedPrune": 1
+                }
+              },
+              {
+                "depth": 6,
+                "considered": 150,
+                "prereq": 72,
+                "used": 63,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 15,
+                "retained": 5,
+                "retained_paths": [
+                  {
+                    "path": "08beio",
+                    "cost": 219,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 590
+                  },
+                  {
+                    "path": "08b3ei",
+                    "cost": 221,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 591
+                  },
+                  {
+                    "path": "08b3em",
+                    "cost": 221,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 592
+                  },
+                  {
+                    "path": "aeio93",
+                    "cost": 225,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 593
+                  },
+                  {
+                    "path": "aei93m",
+                    "cost": 227,
+                    "rows": 168,
+                    "order": "0",
+                    "source_line": 594
+                  }
+                ],
+                "event_counts": {
+                  "New": 5,
+                  "Skip": 9,
+                  "Update": 1
+                }
+              },
+              {
+                "depth": 7,
+                "considered": 125,
+                "prereq": 49,
+                "used": 66,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 10,
+                "retained": 3,
+                "retained_paths": [
+                  {
+                    "path": "08beio3",
+                    "cost": 221,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 617
+                  },
+                  {
+                    "path": "08b3eim",
+                    "cost": 222,
+                    "rows": 151,
+                    "order": "0",
+                    "source_line": 618
+                  },
+                  {
+                    "path": "aeio93m",
+                    "cost": 227,
+                    "rows": 167,
+                    "order": "0",
+                    "source_line": 619
+                  }
+                ],
+                "event_counts": {
+                  "New": 3,
+                  "Skip": 5,
+                  "Update": 2
+                }
+              },
+              {
+                "depth": 8,
+                "considered": 75,
+                "prereq": 23,
+                "used": 48,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 4,
+                "retained": 1,
+                "retained_paths": [
+                  {
+                    "path": "08beio3m",
+                    "cost": 222,
+                    "rows": 150,
+                    "order": "0",
+                    "source_line": 630
+                  }
+                ],
+                "event_counts": {
+                  "New": 1,
+                  "Update": 1,
+                  "Skip": 2
+                }
+              }
+            ]
+          }
+        ],
+        "star_applied": true,
+        "solution": {
+          "cost": 222,
+          "rows": 150,
+          "source_line": 631,
+          "path": "08beio3m",
+          "order": [
+            "part",
+            "lineitem",
+            "orders",
+            "customer",
+            "n1",
+            "region",
+            "supplier",
+            "n2"
+          ],
+          "access_methods": [
+            "part.idx_part_type",
+            "lineitem.idx_lineitem_partkey",
+            "orders",
+            "customer",
+            "n1",
+            "region",
+            "supplier",
+            "n2"
+          ]
+        },
+        "eqp": [
+          "|--SEARCH part USING COVERING INDEX idx_part_type (p_type=?)",
+          "|--SEARCH lineitem USING INDEX idx_lineitem_partkey (l_partkey=?)",
+          "|--SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)",
+          "|--SEARCH customer USING INTEGER PRIMARY KEY (rowid=?)",
+          "|--SEARCH n1 USING INTEGER PRIMARY KEY (rowid=?)",
+          "|--BLOOM FILTER ON region (r_regionkey=?)",
+          "|--SEARCH region USING INTEGER PRIMARY KEY (rowid=?)",
+          "|--SEARCH supplier USING INTEGER PRIMARY KEY (rowid=?)",
+          "|--SEARCH n2 USING INTEGER PRIMARY KEY (rowid=?)",
+          "`--USE TEMP B-TREE FOR GROUP BY"
+        ]
+      }
+    },
+    "fact_dimensions": {
+      "baseline": {
+        "counts": {
+          "considered": 63,
+          "prereq": 26,
+          "used": 14,
+          "automatic": 2,
+          "disconnected": 0,
+          "costed": 21,
+          "retained": 7
+        },
+        "event_counts": {
+          "New": 7,
+          "Update": 7,
+          "Skip": 7
+        },
+        "passes": [
+          {
+            "attempt": 1,
+            "capacity": 12,
+            "mode": "baseline",
+            "rounds": [
+              {
+                "depth": 1,
+                "considered": 9,
+                "prereq": 6,
+                "used": 0,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 3,
+                "retained": 3,
+                "retained_paths": [
+                  {
+                    "path": "0",
+                    "cost": 36,
+                    "rows": 0,
+                    "order": "0",
+                    "source_line": 35
+                  },
+                  {
+                    "path": "7",
+                    "cost": 36,
+                    "rows": 0,
+                    "order": "0",
+                    "source_line": 36
+                  },
+                  {
+                    "path": "3",
+                    "cost": 196,
+                    "rows": 180,
+                    "order": "0",
+                    "source_line": 37
+                  }
+                ],
+                "event_counts": {
+                  "New": 3
+                }
+              },
+              {
+                "depth": 2,
+                "considered": 27,
+                "prereq": 13,
+                "used": 3,
+                "automatic": 1,
+                "disconnected": 0,
+                "costed": 10,
+                "retained": 3,
+                "retained_paths": [
+                  {
+                    "path": "07",
+                    "cost": 45,
+                    "rows": 0,
+                    "order": "0",
+                    "source_line": 50
+                  },
+                  {
+                    "path": "04",
+                    "cost": 125,
+                    "rows": 100,
+                    "order": "0",
+                    "source_line": 51
+                  },
+                  {
+                    "path": "76",
+                    "cost": 139,
+                    "rows": 105,
+                    "order": "0",
+                    "source_line": 52
+                  }
+                ],
+                "event_counts": {
+                  "New": 3,
+                  "Update": 4,
+                  "Skip": 3
+                }
+              },
+              {
+                "depth": 3,
+                "considered": 27,
+                "prereq": 7,
+                "used": 11,
+                "automatic": 1,
+                "disconnected": 0,
+                "costed": 8,
+                "retained": 1,
+                "retained_paths": [
+                  {
+                    "path": "075",
+                    "cost": 60,
+                    "rows": 20,
+                    "order": "0",
+                    "source_line": 63
+                  }
+                ],
+                "event_counts": {
+                  "New": 1,
+                  "Update": 3,
+                  "Skip": 4
+                }
+              }
+            ]
+          }
+        ],
+        "star_applied": false,
+        "solution": {
+          "cost": 60,
+          "rows": 20,
+          "source_line": 64,
+          "path": "075",
+          "order": [
+            "a",
+            "b",
+            "f"
+          ],
+          "access_methods": [
+            "a._1",
+            "b._1",
+            "f.fact_ab"
+          ]
+        },
+        "eqp": [
+          "|--SEARCH a USING COVERING INDEX sqlite_autoindex_dim_a_1 (tag=?)",
+          "|--SEARCH b USING COVERING INDEX sqlite_autoindex_dim_b_1 (tag=?)",
+          "`--SEARCH f USING INDEX fact_ab (a_id=? AND b_id=?)"
+        ]
+      },
+      "modified": {
+        "counts": {
+          "considered": 54,
+          "prereq": 24,
+          "used": 12,
+          "automatic": 1,
+          "disconnected": 2,
+          "costed": 15,
+          "retained": 6
+        },
+        "event_counts": {
+          "New": 6,
+          "Update": 5,
+          "DisconnectedPrune": 2,
+          "Skip": 4
+        },
+        "passes": [
+          {
+            "attempt": 1,
+            "capacity": 12,
+            "mode": "connected",
+            "rounds": [
+              {
+                "depth": 1,
+                "considered": 9,
+                "prereq": 6,
+                "used": 0,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 3,
+                "retained": 3,
+                "retained_paths": [
+                  {
+                    "path": "0",
+                    "cost": 36,
+                    "rows": 0,
+                    "order": "0",
+                    "source_line": 35
+                  },
+                  {
+                    "path": "7",
+                    "cost": 36,
+                    "rows": 0,
+                    "order": "0",
+                    "source_line": 36
+                  },
+                  {
+                    "path": "3",
+                    "cost": 196,
+                    "rows": 180,
+                    "order": "0",
+                    "source_line": 37
+                  }
+                ],
+                "event_counts": {
+                  "New": 3
+                }
+              },
+              {
+                "depth": 2,
+                "considered": 27,
+                "prereq": 13,
+                "used": 3,
+                "automatic": 1,
+                "disconnected": 2,
+                "costed": 8,
+                "retained": 2,
+                "retained_paths": [
+                  {
+                    "path": "04",
+                    "cost": 125,
+                    "rows": 100,
+                    "order": "0",
+                    "source_line": 50
+                  },
+                  {
+                    "path": "76",
+                    "cost": 139,
+                    "rows": 105,
+                    "order": "0",
+                    "source_line": 51
+                  }
+                ],
+                "event_counts": {
+                  "New": 2,
+                  "Update": 4,
+                  "DisconnectedPrune": 2,
+                  "Skip": 2
+                }
+              },
+              {
+                "depth": 3,
+                "considered": 18,
+                "prereq": 5,
+                "used": 9,
+                "automatic": 0,
+                "disconnected": 0,
+                "costed": 4,
+                "retained": 1,
+                "retained_paths": [
+                  {
+                    "path": "048",
+                    "cost": 140,
+                    "rows": 99,
+                    "order": "0",
+                    "source_line": 58
+                  }
+                ],
+                "event_counts": {
+                  "New": 1,
+                  "Update": 1,
+                  "Skip": 2
+                }
+              }
+            ]
+          }
+        ],
+        "star_applied": false,
+        "solution": {
+          "cost": 140,
+          "rows": 99,
+          "source_line": 59,
+          "path": "048",
+          "order": [
+            "a",
+            "f",
+            "b"
+          ],
+          "access_methods": [
+            "a._1",
+            "f.fact_ab",
+            "b"
+          ]
+        },
+        "eqp": [
+          "|--SEARCH a USING COVERING INDEX sqlite_autoindex_dim_a_1 (tag=?)",
+          "|--SEARCH f USING INDEX fact_ab (a_id=?)",
+          "|--BLOOM FILTER ON b (id=?)",
+          "`--SEARCH b USING INTEGER PRIMARY KEY (rowid=?)"
+        ]
+      }
+    }
+  }
+}

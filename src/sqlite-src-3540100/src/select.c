@@ -7903,6 +7903,9 @@ int sqlite3Select(
         }else{
           TREETRACE(0x1000,pParse,p,
                     ("LEFT-JOIN simplifies to JOIN on term %d\n",i));
+#ifdef SQLITE_EXPERIMENT_CONNECTED_PREFIX
+          pItem->fg.wasOuterJoin = 1;
+#endif
           pItem->fg.jointype &= ~(JT_LEFT|JT_OUTER);
           unsetJoinExpr(p->pWhere, pItem->iCursor, 0);
         }
@@ -7918,6 +7921,9 @@ int sqlite3Select(
             }else{
               TREETRACE(0x1000,pParse,p,
                         ("RIGHT-JOIN simplifies to JOIN on term %d\n",j));
+#ifdef SQLITE_EXPERIMENT_CONNECTED_PREFIX
+              pI2->fg.wasOuterJoin = 1;
+#endif
               pI2->fg.jointype &= ~(JT_RIGHT|JT_OUTER);
               unsetJoinExpr(p->pWhere, pI2->iCursor, 1);
             }

@@ -3415,6 +3415,9 @@ struct SrcItem {
     unsigned fixedSchema :1;   /* Uses u4.pSchema, not u4.zDatabase */
     unsigned hadSchema :1;     /* Had u4.zDatabase before u4.pSchema */
     unsigned fromExists :1;    /* Comes from WHERE EXISTS(...) */
+#ifdef SQLITE_EXPERIMENT_CONNECTED_PREFIX
+    unsigned wasOuterJoin :1;  /* Outer join before strength reduction */
+#endif
   } fg;
   int iCursor;      /* The VDBE cursor number used to access this table */
   Bitmask colUsed;  /* Bit N set if column N used. Details above for N>62 */

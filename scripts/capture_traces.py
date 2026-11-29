@@ -7,6 +7,7 @@ import json
 import platform
 import subprocess
 from datetime import datetime, timezone
+from html import escape
 from pathlib import Path
 
 from planner_trace import SQLITE_VERSION, TRACE_MASK, TraceError, parse_trace, path_labels
@@ -61,22 +62,26 @@ def query_definitions():
     return definitions
 
 
-def capture(cli, db, definition, timeout):
-    sql = (ROOT / definition["sql_file"]).read_text()
+def capture_sql(cli, db, sql, timeout, trace_mask=TRACE_MASK, setting=""):
     # Initialize schema/statistics before enabling tracing to exclude internal SQL.
-    setting = ".testctrl opt -starquery\n" if definition["setting"] == "starquery_disabled" else ""
     commands = (".bail on\nSELECT 1 FROM sqlite_stat1 LIMIT 1;\n" + setting +
-                f".wheretrace {TRACE_MASK}\n.print ===PROJECT_TRACE_BEGIN===\n" +
+                f".wheretrace {trace_mask}\n.print ===PROJECT_TRACE_BEGIN===\n" +
                 "EXPLAIN QUERY PLAN\n" + sql + "\n.wheretrace 0\n")
     proc = subprocess.run([str(cli), "-readonly", str(db)], input=commands,
                           text=True, capture_output=True, timeout=timeout, cwd=ROOT)
     if proc.returncode or proc.stderr.strip():
-        raise TraceError(f"SQLite capture failed for {definition['id']}: {proc.stderr.strip()}")
+        raise TraceError(f"SQLite capture failed: {proc.stderr.strip()}")
     marker = "===PROJECT_TRACE_BEGIN===\n"
     if marker not in proc.stdout:
         raise TraceError("Missing trace marker")
     raw = proc.stdout.split(marker, 1)[1]
-    trace = parse_trace(raw)
+    return parse_trace(raw), raw, commands
+
+
+def capture(cli, db, definition, timeout, trace_mask=TRACE_MASK):
+    sql = (ROOT / definition["sql_file"]).read_text()
+    setting = ".testctrl opt -starquery\n" if definition["setting"] == "starquery_disabled" else ""
+    trace, raw, commands = capture_sql(cli, db, sql, timeout, trace_mask, setting)
     if len(trace["blocks"]) != 1:
         raise TraceError("Expected one warmed user-query optimizer invocation")
     if {x["alias"] for x in trace["blocks"][0]["loops"].values()} != {
@@ -88,10 +93,29 @@ def capture(cli, db, definition, timeout):
 def build_viewer(bundle, output):
     template = (ROOT / "viewer/template.html").read_text()
     expansion_script = (ROOT / "viewer/expansion.js").read_text()
+    retained_script = (ROOT / "viewer/retained.js").read_text()
+    explorer_style = (ROOT / "viewer/explorer.css").read_text()
+    presentation_style = (ROOT / "viewer/presentation.css").read_text()
+    presentation_script = (ROOT / "viewer/presentation.js").read_text()
+    guide_style = (ROOT / "viewer/demo-guide.css").read_text()
+    guide_script = (ROOT / "viewer/demo-guide.js").read_text()
+    gdb_capture = ROOT / "experiments/connected-prefix/debugger/join3.txt"
+    gdb_excerpt = ""
+    if gdb_capture.is_file():
+        gdb_excerpt = "\n".join(line for line in gdb_capture.read_text().splitlines()
+                                if line.startswith(("RETAIN ", "PRUNE ", "prefix=")))
     # Keep arbitrary SQL/raw text from terminating the inert JSON script element.
     embedded = json.dumps(bundle, ensure_ascii=True).replace("<", "\\u003c").replace("&", "\\u0026")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(template.replace("/*__EXPANSION_SCRIPT__*/", expansion_script)
+                      .replace("/*__RETAINED_SCRIPT__*/", retained_script)
+                      .replace("/*__PRESENTATION_STYLE__*/", presentation_style)
+                      .replace("/*__EXPLORER_STYLE__*/", explorer_style)
+                      .replace("/*__PRESENTATION_SCRIPT__*/", presentation_script)
+                      .replace("/*__DEMO_GUIDE_STYLE__*/", guide_style)
+                      .replace("/*__DEMO_GUIDE_SCRIPT__*/", guide_script)
+                      .replace("__DEMO_PROJECT_ROOT__", escape(str(ROOT), quote=True))
+                      .replace("__DEMO_GDB_EXCERPT__", escape(gdb_excerpt))
                       .replace("__PROJECT_DATA__", embedded))
 
 
