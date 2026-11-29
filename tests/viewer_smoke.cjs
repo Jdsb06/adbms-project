@@ -343,7 +343,59 @@ const { pathToFileURL } = require('node:url');
     assert.equal(await demoPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await demoPage.screenshot({path:path.join(figureDir,'presentation_mobile.png'),fullPage:true});
     await demoPage.close();
+
+    const guidePage=await browser.newPage({viewport:{width:1440,height:900}});
+    guidePage.on('pageerror',e=>errors.push(e.message));
+    guidePage.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
+    await guidePage.addInitScript(()=>{
+      Object.defineProperty(navigator,'clipboard',{value:{
+        writeText:async command=>{window.copiedCommand=command;},
+      }});
+    });
+    await guidePage.goto(pathToFileURL(path.join(root,'viewer/index.html')).href+'#view=compare');
+    const lanes=guidePage.locator('#compare-lanes');
+    assert.match(await lanes.innerText(),/05\s+r → c · Cost 181/);
+    assert.match(await lanes.innerText(),/PostgreSQL[\s\S]+Apache Calcite/);
+    await guidePage.screenshot({path:path.join(figureDir,'compare_optimizers.png')});
+    await guidePage.locator('#compare-build').selectOption('modified');
+    assert.match(await lanes.innerText(),/05\s+r → c · Pruned before costing/);
+    await guidePage.locator('#compare-stages [data-depth="3"]').click();
+    assert.match(await lanes.innerText(),/046\s+r → n → c · Cost 157/);
+    await guidePage.locator('#compare-stages [data-depth="2"]').click();
+    await guidePage.click('#compare-evidence');
+    assert.equal(await guidePage.locator('#prefix-config').inputValue(),'modified');
+    assert.match(await guidePage.locator('#branch-inspector').innerText(),/no join predicate connects region and customer/);
+    await guidePage.click('#show-compare');
+    await guidePage.click('#compare-terminal');
+    const command=guidePage.locator('#terminal-command');
+    assert.ok((await command.textContent()).includes("cd '" + root + "'"));
+    assert.match(await command.textContent(),/join3-\$config\.commands\.txt/);
+    await guidePage.click('#copy-terminal');
+    assert.equal(await guidePage.evaluate(()=>window.copiedCommand),await command.textContent());
+    assert.match(await guidePage.locator('#terminal-copy-status').innerText(),/Copied/);
+    await guidePage.locator('#terminal-output summary').click();
+    assert.match(await guidePage.locator('#terminal-output-text').innerText(),/DisconnectedPrune 05/);
+    await guidePage.screenshot({path:path.join(figureDir,'live_terminal.png')});
+    await guidePage.locator('#terminal-steps [data-step="gdb"]').click();
+    assert.equal(await guidePage.locator('#terminal-output').getAttribute('open'),null);
+    await guidePage.locator('#terminal-output summary').click();
+    assert.match(await guidePage.locator('#terminal-output-text').innerText(),/intersection=0x0 prereq=0x0/);
+    await guidePage.locator('#terminal-steps [data-step="q8"]').click();
+    await guidePage.locator('#terminal-output summary').click();
+    assert.match(await guidePage.locator('#terminal-output-text').innerText(),/Cost evaluations: 823[\s\S]+Cost evaluations: 244/);
+    await guidePage.evaluate(()=>{
+      navigator.clipboard.writeText=async()=>{throw Error('Clipboard unavailable');};
+      document.execCommand=()=>false;
+    });
+    await guidePage.click('#copy-terminal');
+    assert.match(await guidePage.locator('#terminal-copy-status').innerText(),/Press Ctrl\+C/);
+    assert.equal(await guidePage.evaluate(()=>window.getSelection().toString()),await command.textContent());
+    await guidePage.setViewportSize({width:390,height:844});
+    assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await guidePage.click('#show-compare');
+    assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await guidePage.close();
     assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
-    console.log('Viewer passed presentation playback, linked evidence, and all offline trace explorer checks.');
+    console.log('Viewer passed presentation playback, optimizer comparison, terminal commands, and offline trace explorer checks.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

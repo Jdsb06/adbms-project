@@ -109,12 +109,15 @@
 </style>
 <style>/*__PRESENTATION_STYLE__*/</style>
 <style>/*__EXPLORER_STYLE__*/</style>
+<style>/*__DEMO_GUIDE_STYLE__*/</style>
 </head>
 <body>
 <header class="app-header" id="app-header"><div class="mast">
  <div class="app-brand">SQLite <span>Query optimization</span></div>
  <nav class="mode-switch" aria-label="Viewer mode">
   <button type="button" id="show-presentation" aria-pressed="false" hidden>Presentation</button>
+  <button type="button" id="show-compare" aria-pressed="false">Compare optimizers</button>
+  <button type="button" id="show-terminal" aria-pressed="false">Live terminal</button>
   <button type="button" id="show-explorer" aria-pressed="true">Trace explorer</button>
  </nav>
 </div></header>
@@ -149,6 +152,84 @@
    <div class="scene-graphic" id="scene-graphic"></div>
   </div>
  </section>
+</main>
+<main class="demo-guide" id="compare" hidden>
+ <div class="guide-intro">
+  <div>
+   <p class="presentation-kicker">Three-table region query</p>
+   <h1>How three optimizers search one join</h1>
+  </div>
+  <p>All three estimate the cost of alternative plans. Each builds and keeps a different kind of candidate.</p>
+ </div>
+ <div class="guide-surface">
+  <div class="guide-query">
+   <ol class="guide-join" aria-label="Region joins nation by region key. Nation joins customer by nation key.">
+    <li><code>r</code> Region</li>
+    <li><code>n</code> Nation</li>
+    <li><code>c</code> Customer</li>
+   </ol>
+   <details id="compare-sql">
+    <summary>Show SQL</summary>
+    <pre id="compare-sql-text"></pre>
+   </details>
+  </div>
+  <div class="guide-toolbar">
+   <div class="guide-pills" id="compare-stages" role="group" aria-label="Search stage">
+    <button type="button" data-depth="1" aria-pressed="false">1 · Single tables</button>
+    <button type="button" data-depth="2" aria-pressed="true">2 · Two tables</button>
+    <button type="button" data-depth="3" aria-pressed="false">3 · Complete plans</button>
+   </div>
+   <label id="compare-build-field">SQLite build
+    <select id="compare-build">
+     <option value="baseline">Original</option>
+     <option value="modified">Modified</option>
+    </select>
+   </label>
+  </div>
+  <div class="guide-lanes" id="compare-lanes" aria-live="polite"></div>
+  <div class="guide-actions">
+   <button type="button" id="compare-evidence">Inspect SQLite evidence <span aria-hidden="true">↗</span></button>
+   <button type="button" class="guide-primary" id="compare-terminal">Reproduce in terminal <span aria-hidden="true">→</span></button>
+  </div>
+ </div>
+ <details class="guide-sources">
+  <summary>Optimizer references</summary>
+  <ul>
+   <li><a href="https://www.sqlite.org/queryplanner-ng.html">SQLite Next-Generation Query Planner</a></li>
+   <li><a href="https://github.com/postgres/postgres/blob/REL_18_STABLE/src/backend/optimizer/README">PostgreSQL optimizer internals</a></li>
+   <li><a href="https://calcite.apache.org/javadocAggregate/org/apache/calcite/plan/volcano/package-summary.html">Calcite Volcano planner</a></li>
+  </ul>
+ </details>
+</main>
+<main class="demo-guide" id="terminal" data-project-root="__DEMO_PROJECT_ROOT__" hidden>
+ <div class="guide-intro">
+  <div>
+   <p class="presentation-kicker">SQLite · Live demo</p>
+   <h1>Run the optimizer on this laptop</h1>
+  </div>
+  <p>Copy a command and paste it into Bash. Each block starts in the project directory, so it works from a fresh terminal.</p>
+ </div>
+ <div class="guide-pills terminal-steps" id="terminal-steps" role="group" aria-label="Terminal demo step"></div>
+ <section class="guide-surface terminal-surface" aria-labelledby="terminal-title">
+  <div class="terminal-heading">
+   <div>
+    <h2 id="terminal-title"></h2>
+    <p id="terminal-note"></p>
+   </div>
+   <button type="button" class="guide-primary" id="copy-terminal">Copy command</button>
+  </div>
+  <pre class="terminal-code"><code id="terminal-command"></code></pre>
+  <p class="copy-status" id="terminal-copy-status" role="status"></p>
+  <p class="terminal-cue" id="terminal-cue"></p>
+  <details id="terminal-output">
+   <summary>Show saved output</summary>
+   <pre class="terminal-output"><code id="terminal-output-text"></code></pre>
+  </details>
+  <div class="guide-actions" id="terminal-actions">
+   <button type="button" id="terminal-evidence">Inspect recorded trace <span aria-hidden="true">↗</span></button>
+  </div>
+ </section>
+ <template id="saved-gdb-excerpt">__DEMO_GDB_EXCERPT__</template>
 </main>
 <main id="viewer-main">
 <div id="error" role="alert"></div>
@@ -577,6 +658,7 @@ function render(){
 }
 /*__RETAINED_SCRIPT__*/
 /*__PRESENTATION_SCRIPT__*/
+/*__DEMO_GUIDE_SCRIPT__*/
 $('run').addEventListener('change',()=>{state.run=Number($('run').value);state.pass=0;state.round=1;state.selection=null;updatePasses();render();});
 $('open-prefix').addEventListener('click',()=>selectPrefixRun(current().run.id,'baseline'));
 $('prefix-config').addEventListener('change',()=>selectPrefixRun(current().run.experiment.query,$('prefix-config').value));

@@ -956,12 +956,314 @@ body:has(#viewer-main.viewer-fullscreen:not([hidden])) { overflow:hidden; }
   .plan-evidence { grid-template-columns:minmax(0,1fr); }
 }
 </style>
+<style>.demo-guide {
+  max-width: 1480px;
+  padding: clamp(20px, 3.6vw, 47px) clamp(14px, 4vw, 60px) 28px;
+}
+
+.guide-intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px 32px;
+  margin-bottom: 21px;
+}
+
+.guide-intro h1 {
+  color: #132239;
+  font-size: clamp(28px, 3.5vw, 51px);
+  line-height: 1.06;
+  letter-spacing: -.045em;
+}
+
+.guide-intro > p {
+  max-width: 39ch;
+  color: #43596d;
+  font-size: clamp(14px, 1.4vw, 17px);
+}
+
+.guide-surface {
+  min-width: 0;
+  padding: clamp(15px, 2.5vw, 30px);
+  border: 1px solid #cbd8e2;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.guide-query,
+.guide-toolbar,
+.guide-actions,
+.terminal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.guide-query {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-join {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.guide-join li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 650;
+}
+
+.guide-join li + li::before {
+  content: "";
+  width: clamp(7px, 2vw, 23px);
+  height: 2px;
+  background: #3e8f81;
+  margin-right: 2px;
+}
+
+.guide-join code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #e7f4ef;
+  color: #135d50;
+}
+
+.guide-query details {
+  margin-top: 0;
+}
+
+.guide-query details[open] {
+  flex-basis: 100%;
+}
+
+.guide-query pre {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #edf3f7;
+}
+
+.guide-toolbar {
+  margin: 16px 0;
+}
+
+.guide-toolbar label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.guide-toolbar select {
+  padding: 6px 9px;
+  margin-left: 4px;
+}
+
+.guide-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.guide-pills button {
+  padding: 6px 12px;
+  border-color: transparent;
+  color: #324c64;
+  background: #e6edf4;
+}
+
+.guide-pills button:hover {
+  background: #d7e6f4;
+}
+
+.guide-pills button[aria-pressed="true"] {
+  color: #fff;
+  background: #193853;
+}
+
+.guide-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 24px);
+}
+
+.guide-lane {
+  min-width: 0;
+  padding: 13px 0 14px;
+  border-top: 3px solid #899fb1;
+}
+
+.guide-lane:first-child {
+  border-top-color: #0b796a;
+}
+
+.guide-lane h2,
+.terminal-heading h2 {
+  color: #193853;
+  font-size: clamp(18px, 1.9vw, 25px);
+  line-height: 1.2;
+}
+
+.guide-source {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 3px 0 13px;
+}
+
+.guide-candidates {
+  display: grid;
+  gap: 4px;
+  margin: 7px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-candidates li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 9px;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #f0f4f7;
+}
+
+.guide-candidates code {
+  font-weight: 700;
+}
+
+.guide-candidates span,
+.guide-detail {
+  color: #43596d;
+  overflow-wrap: anywhere;
+}
+
+.guide-candidates .guide-kept {
+  background: #e4f3ef;
+  color: #0a594e;
+}
+
+.guide-candidates .guide-pruned {
+  background: #f1e9fa;
+  color: #663787;
+}
+
+.guide-actions {
+  justify-content: start;
+  padding-top: 14px;
+  margin-top: 3px;
+  border-top: 1px solid var(--line);
+}
+
+button.guide-primary {
+  border-color: #12695e;
+  color: #fff;
+  background: #12695e;
+  font-weight: 650;
+}
+
+button.guide-primary:hover {
+  background: #0f584f;
+}
+
+.guide-sources a {
+  color: var(--blue);
+}
+
+.terminal-steps {
+  margin-bottom: 12px;
+}
+
+.terminal-heading p {
+  margin-top: 5px;
+  color: var(--muted);
+}
+
+.terminal-code,
+.terminal-output {
+  padding: 11px 15px;
+  border-radius: 7px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal-code {
+  background: #15263d;
+  color: #eef6ff;
+  font-size: clamp(12px, 1.25vw, 15px);
+}
+
+.terminal-output {
+  background: #eef3f7;
+  color: #193853;
+  font-size: 13px;
+}
+
+.terminal-code code,
+.terminal-output code {
+  font-size: inherit;
+}
+
+.copy-status {
+  min-height: 20px;
+  color: #12594e;
+  font-size: 13px;
+  margin-top: 3px;
+}
+
+.terminal-cue {
+  padding: 8px 11px;
+  border-left: 3px solid #178375;
+  color: #264657;
+  background: #e9f5f1;
+}
+
+.terminal-surface .guide-actions {
+  margin-top: 14px;
+}
+
+#terminal-actions[hidden] {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .guide-intro {
+    display: grid;
+  }
+  .guide-intro > p {
+    max-width: 60ch;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-header .mast {
+    display: grid;
+    gap: 10px;
+  }
+  .app-header .mode-switch {
+    flex-wrap: wrap;
+    width: fit-content;
+  }
+  .guide-lanes {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
 </head>
 <body>
 <header class="app-header" id="app-header"><div class="mast">
  <div class="app-brand">SQLite <span>Query optimization</span></div>
  <nav class="mode-switch" aria-label="Viewer mode">
   <button type="button" id="show-presentation" aria-pressed="false" hidden>Presentation</button>
+  <button type="button" id="show-compare" aria-pressed="false">Compare optimizers</button>
+  <button type="button" id="show-terminal" aria-pressed="false">Live terminal</button>
   <button type="button" id="show-explorer" aria-pressed="true">Trace explorer</button>
  </nav>
 </div></header>
@@ -996,6 +1298,87 @@ body:has(#viewer-main.viewer-fullscreen:not([hidden])) { overflow:hidden; }
    <div class="scene-graphic" id="scene-graphic"></div>
   </div>
  </section>
+</main>
+<main class="demo-guide" id="compare" hidden>
+ <div class="guide-intro">
+  <div>
+   <p class="presentation-kicker">Three-table region query</p>
+   <h1>How three optimizers search one join</h1>
+  </div>
+  <p>All three estimate the cost of alternative plans. Each builds and keeps a different kind of candidate.</p>
+ </div>
+ <div class="guide-surface">
+  <div class="guide-query">
+   <ol class="guide-join" aria-label="Region joins nation by region key. Nation joins customer by nation key.">
+    <li><code>r</code> Region</li>
+    <li><code>n</code> Nation</li>
+    <li><code>c</code> Customer</li>
+   </ol>
+   <details id="compare-sql">
+    <summary>Show SQL</summary>
+    <pre id="compare-sql-text"></pre>
+   </details>
+  </div>
+  <div class="guide-toolbar">
+   <div class="guide-pills" id="compare-stages" role="group" aria-label="Search stage">
+    <button type="button" data-depth="1" aria-pressed="false">1 · Single tables</button>
+    <button type="button" data-depth="2" aria-pressed="true">2 · Two tables</button>
+    <button type="button" data-depth="3" aria-pressed="false">3 · Complete plans</button>
+   </div>
+   <label id="compare-build-field">SQLite build
+    <select id="compare-build">
+     <option value="baseline">Original</option>
+     <option value="modified">Modified</option>
+    </select>
+   </label>
+  </div>
+  <div class="guide-lanes" id="compare-lanes" aria-live="polite"></div>
+  <div class="guide-actions">
+   <button type="button" id="compare-evidence">Inspect SQLite evidence <span aria-hidden="true">↗</span></button>
+   <button type="button" class="guide-primary" id="compare-terminal">Reproduce in terminal <span aria-hidden="true">→</span></button>
+  </div>
+ </div>
+ <details class="guide-sources">
+  <summary>Optimizer references</summary>
+  <ul>
+   <li><a href="https://www.sqlite.org/queryplanner-ng.html">SQLite Next-Generation Query Planner</a></li>
+   <li><a href="https://github.com/postgres/postgres/blob/REL_18_STABLE/src/backend/optimizer/README">PostgreSQL optimizer internals</a></li>
+   <li><a href="https://calcite.apache.org/javadocAggregate/org/apache/calcite/plan/volcano/package-summary.html">Calcite Volcano planner</a></li>
+  </ul>
+ </details>
+</main>
+<main class="demo-guide" id="terminal" data-project-root="/home/jdsb/Desktop/IIITB/SEM5_IIITB/ADBMS/project/adbms-project" hidden>
+ <div class="guide-intro">
+  <div>
+   <p class="presentation-kicker">SQLite · Live demo</p>
+   <h1>Run the optimizer on this laptop</h1>
+  </div>
+  <p>Copy a command and paste it into Bash. Each block starts in the project directory, so it works from a fresh terminal.</p>
+ </div>
+ <div class="guide-pills terminal-steps" id="terminal-steps" role="group" aria-label="Terminal demo step"></div>
+ <section class="guide-surface terminal-surface" aria-labelledby="terminal-title">
+  <div class="terminal-heading">
+   <div>
+    <h2 id="terminal-title"></h2>
+    <p id="terminal-note"></p>
+   </div>
+   <button type="button" class="guide-primary" id="copy-terminal">Copy command</button>
+  </div>
+  <pre class="terminal-code"><code id="terminal-command"></code></pre>
+  <p class="copy-status" id="terminal-copy-status" role="status"></p>
+  <p class="terminal-cue" id="terminal-cue"></p>
+  <details id="terminal-output">
+   <summary>Show saved output</summary>
+   <pre class="terminal-output"><code id="terminal-output-text"></code></pre>
+  </details>
+  <div class="guide-actions" id="terminal-actions">
+   <button type="button" id="terminal-evidence">Inspect recorded trace <span aria-hidden="true">↗</span></button>
+  </div>
+ </section>
+ <template id="saved-gdb-excerpt">RETAIN 04 replacing 02 depth=2 new_cost=56 old_cost=67
+prefix=0x1 self=0x2 neighbors=0x5 intersection=0x1 prereq=0x1
+PRUNE 05 depth=2 mode=connected
+prefix=0x1 self=0x4 neighbors=0x2 intersection=0x0 prereq=0x0</template>
 </main>
 <main id="viewer-main">
 <div id="error" role="alert"></div>
@@ -2323,6 +2706,8 @@ function factScene(original, modified) {
 
 function setupPresentation() {
   stopPresentation();
+  renderOptimizerComparison();
+  renderTerminalStep();
   const [original, modified] = recordedPair("join3");
   demoScenes = original && modified ? regionScenes(original, modified) : [];
   $("show-presentation").hidden = !demoScenes.length;
@@ -2342,16 +2727,18 @@ function setupPresentation() {
 }
 
 function setViewerMode(mode) {
-  const presenting = mode === "presentation" && demoScenes.length > 0;
-  if (presenting) {
-    toggleReplay(false);
-  } else {
-    stopPresentation();
+  if (mode === "presentation" && !demoScenes.length) mode = "explorer";
+  if (mode !== "explorer") toggleReplay(false);
+  if (mode !== "presentation") stopPresentation();
+  for (const [view, panel] of Object.entries({
+    presentation: "presentation",
+    explorer: "viewer-main",
+    compare: "compare",
+    terminal: "terminal",
+  })) {
+    $(panel).hidden = view !== mode;
+    $("show-" + view).setAttribute("aria-pressed", String(view === mode));
   }
-  $("presentation").hidden = !presenting;
-  $("viewer-main").hidden = presenting;
-  $("show-presentation").setAttribute("aria-pressed", String(presenting));
-  $("show-explorer").setAttribute("aria-pressed", String(!presenting));
 }
 
 function openRecordedRun(index, depth, pass = 0) {
@@ -2373,7 +2760,8 @@ function openViewerLocation() {
   if (index >= 0) {
     openRecordedRun(index, Number(params.get("depth")) || 2, Number(params.get("pass")) || 0);
   } else {
-    setViewerMode(params.get("view") === "explorer" ? "explorer" : "presentation");
+    const view = params.get("view");
+    setViewerMode(["explorer", "compare", "terminal"].includes(view) ? view : "presentation");
   }
 }
 
@@ -2460,6 +2848,318 @@ $("presentation-evidence").addEventListener("click", () => {
   const {run, depth} = demoScenes[demoIndex];
   openRecordedRun(bundle.runs.indexOf(run), depth);
   $("run").focus();
+});
+
+const optimizerStages = [
+  {
+    postgres: {
+      title: "Build paths for each base relation",
+      candidates: [["{r}", "Region access paths"], ["{n}", "Nation access paths"], ["{c}", "Customer access paths"]],
+      detail: "Scan alternatives can differ in estimated cost and output order.",
+    },
+    calcite: {
+      title: "Register relational expressions",
+      candidates: [["Filter(Scan(r))", "Region with its filter"], ["Scan(n)", "Nation"], ["Scan(c)", "Customer"]],
+      detail: "Implementation rules can provide physical operators for the chosen execution convention.",
+    },
+  },
+  {
+    postgres: {
+      title: "Build join relations by table set",
+      candidates: [["{r,n}", "Paths for region ⋈ nation"], ["{n,c}", "Paths for nation ⋈ customer"]],
+      detail: "For this chain, start with pairs that have a join clause. Within each set, compare feasible nested-loop, hash and merge paths.",
+    },
+    calcite: {
+      title: "Discover alternatives by rule",
+      candidates: [["r ⋈ n", "Initial subtree"], ["n ⋈ c", "Possible after reassociation"]],
+      detail: "A configured join rule can regroup (r ⋈ n) ⋈ c into r ⋈ (n ⋈ c), preserving the join predicates.",
+    },
+  },
+  {
+    postgres: {
+      title: "Compare paths for {r,n,c}",
+      candidates: [["{r,n} ⋈ {c}", "Join region and nation first"], ["{r} ⋈ {n,c}", "Join nation and customer first"]],
+      detail: "Both trees compete within one join relation. For larger queries, standard search can also join two multi-table inputs.",
+    },
+    calcite: {
+      title: "Store equivalent trees in a RelSet",
+      candidates: [["(r ⋈ n) ⋈ c", "One equivalent expression"], ["r ⋈ (n ⋈ c)", "Another equivalent expression"]],
+      detail: "A RelSubset tracks the best cost for a combination of traits such as execution convention and sort order.",
+    },
+  },
+];
+let optimizerDepth = 2;
+
+function optimizerLane(name, source, stage) {
+  const lane = dom("section", {class: "guide-lane"});
+  lane.append(dom("h2", {}, name), dom("p", {class: "guide-source"}, source),
+    dom("h3", {}, stage.title));
+  const list = dom("ul", {class: "guide-candidates"});
+  for (const [code, label, highlight] of stage.candidates) {
+    const row = dom("li", highlight ? {class: highlight} : {});
+    row.append(dom("code", {}, code), dom("span", {}, label));
+    list.append(row);
+  }
+  lane.append(list, dom("p", {class: "guide-detail"}, stage.detail));
+  return lane;
+}
+
+function sqliteComparisonRun() {
+  const [original, modified] = recordedPair("join3");
+  $("compare-build-field").hidden = !original || !modified;
+  if (original && modified) return $("compare-build").value === "modified" ? modified : original;
+  return original || modified || bundle.runs.find(run => run.id === "join3");
+}
+
+function sqliteOptimizerStage(run) {
+  const pass = run && recordedBlock(run).passes[0];
+  const round = pass?.rounds[optimizerDepth - 1];
+  if (!round) {
+    return {
+      title: "Extend nested-loop prefixes",
+      candidates: [],
+      detail: "N3 extends a bounded set of partial access paths at each round.",
+    };
+  }
+  const format = (row, suffix, highlight) => [
+    row.path, labels(row.path, pass).join(" → ") + suffix, highlight,
+  ];
+  const candidates = round.retained.map(row => format(row, " · Cost " + row.cost,
+    row.path === "05" ? "guide-kept" : ""));
+  if (optimizerDepth === 1) {
+    return {
+      title: "Start with one access loop",
+      candidates,
+      detail: "Each retained loop can start without another table’s key. N3 extends a bounded set of partial paths at each round.",
+    };
+  }
+  if (optimizerDepth === 2) {
+    const prune = round.events.find(row => row.kind === "DisconnectedPrune" && row.path === "05");
+    if (prune) candidates.push(format(prune, " · Pruned before costing", "guide-pruned"));
+    return {
+      title: "Retain partial paths in the N3 frontier",
+      candidates,
+      detail: prune
+        ? "The experimental rule rejects 05 because customer has no join predicate to region."
+        : round.retained.some(row => row.path === "05")
+          ? "SQLite can retain 05 because the customer index scan needs no nation key, even though region and customer share no join predicate."
+          : "Loop prerequisites and estimated costs determine which partial paths survive.",
+    };
+  }
+  const [original, experiment] = recordedPair("join3");
+  const samePath = original && experiment &&
+    recordedBlock(original).solution.path === recordedBlock(experiment).solution.path;
+  return {
+    title: "Choose one nested-loop order",
+    candidates,
+    detail: (samePath ? "Both SQLite builds choose the same order. " : "") +
+      (run.experiment
+        ? "SQLite scans region, looks up nation by region key, then looks up customer by nation key."
+        : "The selected order drives the access methods in EXPLAIN QUERY PLAN."),
+  };
+}
+
+function renderOptimizerComparison() {
+  const run = sqliteComparisonRun();
+  const stage = optimizerStages[optimizerDepth - 1];
+  $("compare-lanes").replaceChildren(
+    optimizerLane("SQLite", run ? "N3 · Recorded trace · Costs in LogEst" : "N3", sqliteOptimizerStage(run)),
+    optimizerLane("PostgreSQL", "Standard dynamic programming · Illustration", stage.postgres),
+    optimizerLane("Apache Calcite", "VolcanoPlanner · Illustration", stage.calcite),
+  );
+  for (const button of $("compare-stages").children) {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.depth) === optimizerDepth));
+  }
+  const sql = typeof run?.sql === "string" ? run.sql.trim() : "";
+  $("compare-evidence").hidden = !run;
+  $("compare-sql").hidden = !sql;
+  text($("compare-sql-text"), sql);
+}
+
+const demoRoot = $("terminal").dataset.projectRoot;
+const quotedDemoRoot = "'" + demoRoot.replaceAll("'", "'\"'\"'") + "'";
+const traceHighlight = /^(PrefixSearch|New +05 cost|DisconnectedPrune 05 |Update 04 |PrefixCounts depth=2 | +046 cost)|SCAN r|SEARCH [nc]/;
+const traceFilter = "rg '" + traceHighlight.source + "'";
+
+function demoCommand(...lines) {
+  return ["(", "  set -euo pipefail", "  cd " + quotedDemoRoot,
+    ...lines.map(line => "  " + line), ")"].join("\n");
+}
+
+function compareTraceCommand(query, filter) {
+  return demoCommand(
+    "for config in baseline modified; do",
+    '  printf "\\n--- %s ---\\n" "$config"',
+    '  "./build/connected-prefix/$config-trace/sqlite3d" -batch -readonly data/tpch-sf1/tpch.db \\',
+    '    ".read experiments/connected-prefix/traces/' + query + '-$config.commands.txt" |',
+    ...filter.map(line => "    " + line),
+    "done",
+  );
+}
+
+const terminalSteps = {
+  setup: {
+    label: "Check setup",
+    title: "Confirm the debug shells and database",
+    note: "Run this before the presentation.",
+    command: demoCommand(
+      'printf "Project directory: %s\\n" "$PWD"',
+      "command -v rg awk",
+      "ls -lh build/connected-prefix/{baseline,modified}-trace/sqlite3d data/tpch-sf1/tpch.db",
+      "build/connected-prefix/modified-trace/sqlite3d -version",
+    ),
+    cue: "Look for both sqlite3d binaries and the TPC-H database. Use Rebuild shells if a binary is missing.",
+  },
+  trace: {
+    label: "Compare traces",
+    title: "Watch what happens to path 05",
+    note: "Run the same read-only region query through the original and modified debug shells.",
+    command: compareTraceCommand("join3", [traceFilter]),
+    cue: "Point to New 05 in baseline and DisconnectedPrune 05 in modified. Both end at 046 with cost 157.",
+    query: "join3",
+    output: run => run.trace.raw_lines.filter(line => traceHighlight.test(line)).join("\n"),
+  },
+  gdb: {
+    label: "Debug in GDB",
+    title: "Stop at the SQLite pruning decision",
+    note: "The saved GDB script sets conditional breakpoints and prints the relevant variables.",
+    command: demoCommand(
+      "gdb -nx -q -batch -x experiments/connected-prefix/debugger/join3.gdb \\",
+      "  --args ./build/connected-prefix/modified-trace/sqlite3d -batch -readonly \\",
+      "  -init evidence/join3.commands.txt data/tpch-sf1/tpch.db < /dev/null |",
+      "  rg 'PRUNE|RETAIN|prefix=|exited'",
+    ),
+    cue: "At PRUNE 05, point to the zero intersection of prefix and neighbor masks. If GDB reports a ptrace restriction, open the saved output.",
+    query: "join3",
+    saved: $("saved-gdb-excerpt").content.textContent.trim(),
+  },
+  q8: {
+    label: "Plan TPC-H Q8",
+    title: "Count planning work on an eight-way join",
+    note: "Run EXPLAIN QUERY PLAN and sum the trace counters across both solver passes.",
+    command: compareTraceCommand("q8_default", [
+      "awk '",
+      "  /^PrefixCounts / {",
+      "    for (i = 1; i <= NF; i++) {",
+      '      split($i, counter, "=")',
+      '      if (counter[1] == "costed") costed += counter[2]',
+      '      if (counter[1] == "disconnected") pruned += counter[2]',
+      "    }",
+      "  }",
+      "  /^ +[[:alnum:]]+ cost=.*nrow=/ { path = $0 }",
+      "  /^---- Solution / { solution = $0 }",
+      "  END {",
+      '    if (solution == "" || path == "") exit 1',
+      '    printf "Cost evaluations: %d\\nConnectivity prunes: %d\\n", costed, pruned',
+      '    sub(/^ +/, "", path)',
+      "    print path",
+      "  }'",
+    ]),
+    cue: "Compare the cost-evaluation counts and check that both builds still choose the same final path.",
+    query: "q8_default",
+    output: run => {
+      const {counts, solution} = run.experiment.search;
+      return ["Cost evaluations: " + counts.costed, "Connectivity prunes: " + counts.disconnected,
+        solution.path + " cost=" + solution.cost].join("\n");
+    },
+  },
+  rebuild: {
+    label: "Rebuild shells",
+    title: "Build both SQLite debug shells",
+    note: "Use this before the presentation if a debug binary is missing or the source has changed.",
+    command: demoCommand(
+      "bash scripts/build_connected_prefix.sh baseline trace",
+      "bash scripts/build_connected_prefix.sh modified trace",
+    ),
+    cue: "When both builds finish, return to Check setup.",
+  },
+};
+let terminalStep = "trace";
+
+function renderTerminalStep(resetOutput = false) {
+  const step = terminalSteps[terminalStep];
+  text($("terminal-title"), step.title);
+  text($("terminal-note"), step.note);
+  text($("terminal-command"), step.command);
+  text($("terminal-cue"), step.cue);
+  text($("terminal-copy-status"), "");
+  const runs = step.query ? recordedPair(step.query) : [];
+  const saved = step.saved ?? (step.output && runs.length && runs.every(Boolean)
+    ? runs.map((run, i) => "--- " + ["baseline", "modified"][i] + " ---\n" + step.output(run)).join("\n\n")
+    : "");
+  text($("terminal-output-text"), saved);
+  $("terminal-output").hidden = !saved;
+  if (resetOutput) $("terminal-output").open = false;
+  $("terminal-actions").hidden = !runs[1];
+  for (const button of $("terminal-steps").children) {
+    button.setAttribute("aria-pressed", String(button.dataset.step === terminalStep));
+  }
+}
+
+function selectTerminalStep(step) {
+  terminalStep = step;
+  renderTerminalStep(true);
+}
+
+async function copyTerminalCommand() {
+  const code = $("terminal-command");
+  const command = code.textContent;
+  try {
+    await navigator.clipboard.writeText(command);
+  } catch {
+    if (command !== code.textContent) return;
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      // Leave the command selected for a keyboard copy.
+    }
+    if (!copied) {
+      text($("terminal-copy-status"), "Command selected. Press Ctrl+C to copy it.");
+      return;
+    }
+    selection.removeAllRanges();
+  }
+  if (command === code.textContent) {
+    text($("terminal-copy-status"), "Copied. Paste into Bash and press Enter.");
+  }
+}
+
+function inspectGuideRun(run, depth) {
+  if (!run) return;
+  openRecordedRun(bundle.runs.indexOf(run), depth);
+  $("run").focus();
+}
+
+$("show-compare").addEventListener("click", () => setViewerMode("compare"));
+$("show-terminal").addEventListener("click", () => setViewerMode("terminal"));
+for (const button of $("compare-stages").children) {
+  button.addEventListener("click", () => {
+    optimizerDepth = Number(button.dataset.depth);
+    renderOptimizerComparison();
+  });
+}
+$("compare-build").addEventListener("change", renderOptimizerComparison);
+$("compare-evidence").addEventListener("click", () => inspectGuideRun(sqliteComparisonRun(), optimizerDepth));
+$("compare-terminal").addEventListener("click", () => {
+  selectTerminalStep("trace");
+  setViewerMode("terminal");
+  $("copy-terminal").focus();
+});
+$("terminal-steps").replaceChildren(...Object.entries(terminalSteps).map(([key, step]) => {
+  const button = dom("button", {type: "button", "data-step": key, "aria-pressed": "false"}, step.label);
+  button.addEventListener("click", () => selectTerminalStep(key));
+  return button;
+}));
+$("copy-terminal").addEventListener("click", copyTerminalCommand);
+$("terminal-evidence").addEventListener("click", () => {
+  const [, modified] = recordedPair(terminalSteps[terminalStep].query);
+  inspectGuideRun(modified, 2);
 });
 
 $('run').addEventListener('change',()=>{state.run=Number($('run').value);state.pass=0;state.round=1;state.selection=null;updatePasses();render();});

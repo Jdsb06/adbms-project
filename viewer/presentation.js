@@ -176,6 +176,8 @@ function factScene(original, modified) {
 
 function setupPresentation() {
   stopPresentation();
+  renderOptimizerComparison();
+  renderTerminalStep();
   const [original, modified] = recordedPair("join3");
   demoScenes = original && modified ? regionScenes(original, modified) : [];
   $("show-presentation").hidden = !demoScenes.length;
@@ -195,16 +197,18 @@ function setupPresentation() {
 }
 
 function setViewerMode(mode) {
-  const presenting = mode === "presentation" && demoScenes.length > 0;
-  if (presenting) {
-    toggleReplay(false);
-  } else {
-    stopPresentation();
+  if (mode === "presentation" && !demoScenes.length) mode = "explorer";
+  if (mode !== "explorer") toggleReplay(false);
+  if (mode !== "presentation") stopPresentation();
+  for (const [view, panel] of Object.entries({
+    presentation: "presentation",
+    explorer: "viewer-main",
+    compare: "compare",
+    terminal: "terminal",
+  })) {
+    $(panel).hidden = view !== mode;
+    $("show-" + view).setAttribute("aria-pressed", String(view === mode));
   }
-  $("presentation").hidden = !presenting;
-  $("viewer-main").hidden = presenting;
-  $("show-presentation").setAttribute("aria-pressed", String(presenting));
-  $("show-explorer").setAttribute("aria-pressed", String(!presenting));
 }
 
 function openRecordedRun(index, depth, pass = 0) {
@@ -226,7 +230,8 @@ function openViewerLocation() {
   if (index >= 0) {
     openRecordedRun(index, Number(params.get("depth")) || 2, Number(params.get("pass")) || 0);
   } else {
-    setViewerMode(params.get("view") === "explorer" ? "explorer" : "presentation");
+    const view = params.get("view");
+    setViewerMode(["explorer", "compare", "terminal"].includes(view) ? view : "presentation");
   }
 }
 

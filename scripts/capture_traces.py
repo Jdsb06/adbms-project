@@ -7,6 +7,7 @@ import json
 import platform
 import subprocess
 from datetime import datetime, timezone
+from html import escape
 from pathlib import Path
 
 from planner_trace import SQLITE_VERSION, TRACE_MASK, TraceError, parse_trace, path_labels
@@ -96,6 +97,13 @@ def build_viewer(bundle, output):
     explorer_style = (ROOT / "viewer/explorer.css").read_text()
     presentation_style = (ROOT / "viewer/presentation.css").read_text()
     presentation_script = (ROOT / "viewer/presentation.js").read_text()
+    guide_style = (ROOT / "viewer/demo-guide.css").read_text()
+    guide_script = (ROOT / "viewer/demo-guide.js").read_text()
+    gdb_capture = ROOT / "experiments/connected-prefix/debugger/join3.txt"
+    gdb_excerpt = ""
+    if gdb_capture.is_file():
+        gdb_excerpt = "\n".join(line for line in gdb_capture.read_text().splitlines()
+                                if line.startswith(("RETAIN ", "PRUNE ", "prefix=")))
     # Keep arbitrary SQL/raw text from terminating the inert JSON script element.
     embedded = json.dumps(bundle, ensure_ascii=True).replace("<", "\\u003c").replace("&", "\\u0026")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -104,6 +112,10 @@ def build_viewer(bundle, output):
                       .replace("/*__PRESENTATION_STYLE__*/", presentation_style)
                       .replace("/*__EXPLORER_STYLE__*/", explorer_style)
                       .replace("/*__PRESENTATION_SCRIPT__*/", presentation_script)
+                      .replace("/*__DEMO_GUIDE_STYLE__*/", guide_style)
+                      .replace("/*__DEMO_GUIDE_SCRIPT__*/", guide_script)
+                      .replace("__DEMO_PROJECT_ROOT__", escape(str(ROOT), quote=True))
+                      .replace("__DEMO_GDB_EXCERPT__", escape(gdb_excerpt))
                       .replace("__PROJECT_DATA__", embedded))
 
 

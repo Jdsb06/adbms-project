@@ -4,6 +4,11 @@ Allow 5–8 minutes. Run the build commands before the demo from the
 repository root. The saved traces, timings, GDB output and HTML work
 offline.
 
+Open [the offline viewer](../viewer/index.html) and choose **Compare optimizers**
+to introduce the region query. Then choose **Live terminal** and use **Copy command**
+to run the two traces from any Bash terminal on the project laptop. Each step
+includes the output or decision to point out during the demo.
+
 ```bash
 bash scripts/build_connected_prefix.sh baseline trace
 bash scripts/build_connected_prefix.sh modified trace
