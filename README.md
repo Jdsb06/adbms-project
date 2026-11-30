@@ -4,6 +4,8 @@ Jashandeep Singh Bedi · Advanced Topics in Databases · IIIT Bangalore · Novem
 
 This project traces how SQLite 3.54.1 chooses join order and access methods, then tests an experimental rule that keeps partial join plans connected. It follows the search from the SQLite C source and GDB breakpoints to an offline viewer, with paired measurements of planner work, statement preparation, and execution.
 
+**[Read the final course report (PDF)](output/report/final-project-report.pdf)**
+
 ## Start here
 
 1. Open [the offline viewer](viewer/index.html). On GitHub, use **Download raw file**, save it as `index.html`, and open it in a browser. The recorded evidence is embedded in the file. For **Live terminal**, use a local checkout and run the setup below.
@@ -98,7 +100,7 @@ For source-level debugging, use [the GDB replay steps](docs/connected-prefix-dem
 | [`sql/`](sql/) | Learning queries, TPC-H schema, indexes, and Q8 |
 | [`scripts/`](scripts/) | Build, data setup, capture, timing, and viewer generation |
 | [`docs/`](docs/) | Demo instructions, study guide, data format, and original report source |
-| [`output/report/`](output/report/) | Original investigation write-up and generated exports |
+| [`output/report/`](output/report/) | Final course report and original investigation write-up |
 | [`tests/`](tests/) | Python and browser checks |
 
 ## References and attribution
