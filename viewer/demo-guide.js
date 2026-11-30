@@ -124,13 +124,15 @@ function renderOptimizerComparison() {
   text($("compare-sql-text"), sql);
 }
 
-const demoRoot = $("terminal").dataset.projectRoot;
-const quotedDemoRoot = "'" + demoRoot.replaceAll("'", "'\"'\"'") + "'";
 const traceHighlight = /^(PrefixSearch|New +05 cost|DisconnectedPrune 05 |Update 04 |PrefixCounts depth=2 | +046 cost)|SCAN r|SEARCH [nc]/;
 const traceFilter = "rg '" + traceHighlight.source + "'";
 
 function demoCommand(...lines) {
-  return ["(", "  set -euo pipefail", "  cd " + quotedDemoRoot,
+  return ["(", "  set -euo pipefail",
+    "  if [[ ! -f scripts/build_connected_prefix.sh ]]; then",
+    "    echo 'Run this command from the repository root.' >&2",
+    "    exit 1",
+    "  fi",
     ...lines.map(line => "  " + line), ")"].join("\n");
 }
 

@@ -6,7 +6,25 @@ This project follows SQLite 3.54.1's N3 join-order search from C structures and
 GDB stops to captured decisions and an offline visualization. It reuses TPC-H
 SF1 and never changes the baseline database during evidence capture.
 
-## Start here
+## Review the project
+
+- Download [the offline viewer](viewer/index.html) using GitHub's **Download
+  raw file** button, or open the file from a local checkout. Open it in a
+  browser and select **Compare optimizers** to compare the three-table
+  search, or **Run demo** for the walkthrough. The viewer includes the
+  recorded evidence and runs offline.
+- Read the [connected-prefix results](experiments/connected-prefix/README.md)
+  for the three workloads, the limits of the heuristic, and the reproduction
+  commands. In the three-table trace, pruning removes `05` and both builds
+  choose `046`. Q8 takes less time to prepare with the same chosen plan. The
+  selective-dimensions counterexample takes longer to execute under pruning.
+- Use the [demo guide](docs/connected-prefix-demo.md) to replay the traces
+  and find the GDB output. The [search data](experiments/connected-prefix/results/search.json),
+  [timing samples](experiments/connected-prefix/results/timing.csv), and
+  [verification record](experiments/connected-prefix/results/verification.md)
+  are available in the repository.
+
+## Explore the recorded search
 
 1. Open **[viewer/index.html](viewer/index.html)** directly in a browser and
    press **Run demo** for the one-minute presentation. The five chapters cover
@@ -31,8 +49,8 @@ SF1 and never changes the baseline database during evidence capture.
 3. Follow **[docs/study_guide.md](docs/study_guide.md)**, then run the debugger
    walkthrough yourself. Saved machine captures establish facts; they do not
    establish your personal understanding.
-4. Read the editable report and PDF under **[output/report](output/report)**.
-   The content source is [docs/report.md](docs/report.md).
+4. The original investigation write-up and its source are under
+   [output/report](output/report) and [docs/report.md](docs/report.md).
 
 ## What was observed
 
@@ -72,9 +90,10 @@ captures and rejection tests for corrupt evidence. GDB needs local permission
 to trace a child process; a restricted agent sandbox may block `ptrace`.
 Do not change system-wide ptrace settings for this project.
 
-Inputs are the existing `build/sqlite-debug/sqlite3d`,
-`data/tpch-sf1/tpch.db`, dataset summary, and TPC-H provenance log.
-The default trace dialect is explicitly pinned to **SQLite 3.54.1**.
+Inputs are `build/sqlite-debug/sqlite3d`, `data/tpch-sf1/tpch.db`, and the
+dataset summary. The capture includes the local TPC-H provenance log when
+present. The checked-in [baseline manifest](evidence/manifest.json) records
+the original data provenance. The trace dialect is pinned to **SQLite 3.54.1**.
 
 To inspect an existing capture without opening the viewer:
 
@@ -101,13 +120,17 @@ make sqlite3d
 
 Run `./sqlite3d --version` and check the build enables `SQLITE_DEBUG`,
 `SQLITE_ENABLE_WHERETRACE`, and `SQLITE_ENABLE_SELECTTRACE`.
-The existing `scripts/prepare_tpch.sh` is for initial TPC-H preparation and
-loading, not routine tracing. Keep the current database for the demo.
+On a fresh checkout, run `bash scripts/prepare_tpch.sh` from the repository
+root to generate and load TPC-H SF1. This creates the ignored
+`data/tpch-sf1/tpch.db` and its dataset summary. The loader uses the original
+debug shell at `build/sqlite-debug/sqlite3d`, with the rebuild instructions
+above if needed on a different platform. The synthetic fixture is created
+automatically by `run_connected_prefix.py`.
 See `evidence/manifest.json` for exact binary/source hashes, version, index
 definitions, compilation options, data provenance, and the existing validation
 qualification. No TPC-H performance/compliance claim is made.
 
-## Report and browser verification
+## Original write-up and browser verification
 
 Core capture and replay need no third-party Python or JavaScript packages.
 Report generation additionally uses `python-docx` and Pillow:

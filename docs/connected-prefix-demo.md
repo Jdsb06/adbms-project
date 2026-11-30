@@ -6,7 +6,7 @@ offline.
 
 Open [the offline viewer](../viewer/index.html) and choose **Compare optimizers**
 to introduce the region query. Then choose **Live terminal** and use **Copy command**
-to run the two traces from any Bash terminal on the project laptop. Each step
+to run the two traces from Bash in the repository root. Each step
 includes the output or decision to point out during the demo.
 
 ```bash

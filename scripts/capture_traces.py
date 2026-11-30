@@ -114,7 +114,6 @@ def build_viewer(bundle, output):
                       .replace("/*__PRESENTATION_SCRIPT__*/", presentation_script)
                       .replace("/*__DEMO_GUIDE_STYLE__*/", guide_style)
                       .replace("/*__DEMO_GUIDE_SCRIPT__*/", guide_script)
-                      .replace("__DEMO_PROJECT_ROOT__", escape(str(ROOT), quote=True))
                       .replace("__DEMO_GDB_EXCERPT__", escape(gdb_excerpt))
                       .replace("__PROJECT_DATA__", embedded))
 
@@ -137,6 +136,7 @@ def main():
     if version != SQLITE_VERSION:
         parser.error(f"Unsupported SQLite {version}; expected {SQLITE_VERSION}")
     source_dir = ROOT / "src/sqlite-src-3540100"
+    provenance_file = ROOT / "logs/tpch-provenance.json"
     metadata = {"captured_utc": datetime.now(timezone.utc).isoformat(), "sqlite_version": version,
                 "sqlite_source_id": source_id, "sqlite_binary_sha256": digest(cli),
                 "planner_source_sha256": digest(source_dir / "src/where.c"),
@@ -145,8 +145,8 @@ def main():
                 "capture_mode": "read-only EXPLAIN QUERY PLAN; no query execution timings",
                 "cost_encoding": "SQLite LogEst, approximately 10 * log2(value); not milliseconds",
                 "path_limit_basis": "Pinned SQLite 3.54.1 source; independently inspect mxChoice in GDB",
-                "dataset_summary": json.loads((ROOT / "data/tpch-sf1/tpch.summary.json").read_text()),
-                "provenance": json.loads((ROOT / "logs/tpch-provenance.json").read_text()),
+                "dataset_summary": json.loads(db.with_suffix(".summary.json").read_text()),
+                "provenance": json.loads(provenance_file.read_text()) if provenance_file.is_file() else None,
                 "index_sql": (ROOT / "sql/tpch/indexes.sql").read_text()}
     bundle = {"schema_version": 1, "metadata": metadata, "runs": []}
     output.mkdir(parents=True, exist_ok=True)
